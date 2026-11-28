@@ -10,6 +10,8 @@ namespace CadenceStore.Data
 			using var context = new ApplicationDbContext(
 				serviceProvider.GetRequiredService<DbContextOptions<ApplicationDbContext>>());
 
+			await context.Database.MigrateAsync();
+
 			if (await context.ClothingItems.AnyAsync())
 			{
 				return; // Database already seeded
