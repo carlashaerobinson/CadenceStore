@@ -1,8 +1,61 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="sb-hero">
+    <div class="container">
+        <div class="sb-hero-card">
+            <h1>Dress the whole look.</h1>
+            <p>Browse outfits put together by our stylists, then shop every piece in them.</p>
+            <a class="sb-cta" asp-controller="Looks" asp-action="Index">See the looks</a>
+        </div>
+    </div>
+</section>
+
+<section class="container sb-section">
+    <h2>Shop by category</h2>
+    <div class="row g-3">
+        @* If Daniel's filter uses a different parameter name, change asp-route-category to match *@
+        @foreach (var category in new[] { "Tops", "Bottoms", "Outerwear", "Footwear", "Accessories" })
+        {
+            <div class="col-6 col-md-4 col-lg">
+                <a class="sb-tile" asp-controller="Products" asp-action="Index" asp-route-category="@category">@category</a>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="container sb-section">
+    <h2>Get the Look</h2>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <a class="sb-look" asp-controller="Looks" asp-action="Index">
+                <div class="sb-look-img" style="background-image:url('@Url.Content("~/images/looks/look1.jpg")')"></div>
+                <h3>Streetwear essential</h3>
+                <p>Easy layers for a day out.</p>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="sb-look" asp-controller="Looks" asp-action="Index">
+                <div class="sb-look-img" style="background-image:url('@Url.Content("~/images/looks/look2.jpg")')"></div>
+                <h3>Weekend brunch</h3>
+                <p>Light fabrics and clean shoes.</p>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="sb-look" asp-controller="Looks" asp-action="Index">
+                <div class="sb-look-img" style="background-image:url('@Url.Content("~/images/looks/look3.jpg")')"></div>
+                <h3>Smart casual</h3>
+                <p>Sharp enough for work, relaxed enough for after.</p>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="container">
+    <div class="sb-band">
+        <h2>Create an account to build your own looks.</h2>
+        <p>Members can add clothing, create outfits and edit them any time.</p>
+        <a class="sb-cta sb-cta-light" asp-controller="Account" asp-action="Register">Register</a>
+    </div>
+</section>
