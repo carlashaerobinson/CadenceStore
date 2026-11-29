@@ -1,61 +1,177 @@
+@model CadenceStore.Models.HomeIndexViewModel
 @{
     ViewData["Title"] = "Home";
     ViewData["FullBleed"] = true;
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
 }
 
-<section class="sb-hero">
+<section class="cad-hero">
     <div class="container">
-        <div class="sb-hero-card">
+        <div class="cad-hero-card">
             <h1>Clothes for the week.</h1>
-            <p>Browse individual pieces or load one of our featured fits straight into your cart.</p>
-            <a class="sb-cta" asp-controller="Products" asp-action="Index">Shop the catalog</a>
+            <p>Everyday essentials and paired outfits you can load straight into your cart.</p>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <a class="btn btn-dark px-4 py-2" asp-controller="Products" asp-action="Index">Shop the catalog</a>
+                <a class="cad-text-link" href="#featured-fits">Browse featured fits &rarr;</a>
+            </div>
         </div>
     </div>
 </section>
 
-<section class="container sb-section">
-    <h2>Shop by category</h2>
+<section class="container cad-section">
+    <div class="cad-section-head">
+        <h2>Shop by category</h2>
+        <a class="cad-text-link" asp-controller="Products" asp-action="Index">View all items &rarr;</a>
+    </div>
     <div class="row g-3">
-        @foreach (var category in new[] { "Tops", "Bottoms", "Outerwear", "Footwear", "Accessories" })
+        @foreach (var category in CadenceStore.Models.ClothingCategories.All)
         {
             <div class="col-6 col-md-4 col-lg">
-                <a class="sb-tile" asp-controller="Products" asp-action="Index" asp-route-category="@category">@category</a>
+                <a class="cad-cat-tile" asp-controller="Products" asp-action="Index" asp-route-category="@category">
+                    <span>@category</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
             </div>
         }
     </div>
 </section>
 
-<section class="container sb-section">
-    <h2>Featured fits</h2>
-    <div class="row g-4">
-        <div class="col-md-4">
-            <a class="sb-look" asp-controller="Products" asp-action="Index">
-                <div class="sb-look-img" style="background-image:url('@Url.Content("~/images/looks/look1.jpg")')"></div>
-                <h3>Off-Duty Cargos</h3>
-                <p>Boxy charcoal tee, olive cargos, and gum-sole court sneakers.</p>
-            </a>
+@if (Model.FeaturedFits.Any())
+{
+    var fitCount = Model.FeaturedFits.Count;
+    <section id="featured-fits" class="container cad-section">
+        <div class="cad-section-head">
+            <h2>Featured fits</h2>
+            <span class="text-muted small">Load a full outfit to your cart in one click</span>
         </div>
-        <div class="col-md-4">
-            <a class="sb-look" asp-controller="Products" asp-action="Index">
-                <div class="sb-look-img" style="background-image:url('@Url.Content("~/images/looks/look2.jpg")')"></div>
-                <h3>Warm Weather Linen</h3>
-                <p>Sandstone camp shirt, pleated cream trousers, and an espresso crossbody.</p>
-            </a>
+
+        <section class="fits-carousel" aria-roledescription="carousel" aria-label="Featured fits">
+            <div class="fits-carousel-viewport">
+                <div class="fits-carousel-controls">
+                    <button type="button" class="fits-nav-btn" data-direction="previous" aria-label="Previous slide">&larr;</button>
+                    <button type="button" class="fits-nav-btn" data-direction="next" aria-label="Next slide">&rarr;</button>
+                </div>
+
+                <div class="fits-track" tabindex="0" role="group" aria-label="Featured fits">
+                    @for (var i = 0; i < fitCount; i++)
+                    {
+                        var fit = Model.FeaturedFits[i];
+                        var fitItems = fit.LookItems
+                            .Where(li => li.ClothingItem != null)
+                            .Select(li => li.ClothingItem!)
+                            .ToList();
+                        var fitTotal = fitItems.Sum(x => x.Price);
+
+                        <div class="fits-slide" role="group" aria-roledescription="slide"
+                             aria-label="@($"{i + 1} of {fitCount}")" data-marker-name="@($"Show {fit.Title}")">
+                            <div class="fits-look-grid">
+                                <img src="@(string.IsNullOrWhiteSpace(fit.CoverImageUrl) ? "/images/looks/placeholder.jpg" : fit.CoverImageUrl)"
+                                     alt="@fit.Title" class="fits-photo" />
+
+                                <div>
+                                    <span class="fits-tag mb-2">@fit.StyleTag</span>
+                                    <h3 class="h3 mt-1 mb-2">@fit.Title</h3>
+                                    <p class="text-muted mb-3">@fit.Description</p>
+
+                                    <ul class="fits-piece-list">
+                                        @foreach (var piece in fitItems)
+                                        {
+                                            <li>
+                                                <a asp-controller="Products" asp-action="Details" asp-route-id="@piece.ProductId">@piece.Name</a>
+                                                <span class="cad-num text-muted">@piece.Price.ToString("C")</span>
+                                            </li>
+                                        }
+                                    </ul>
+
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                        <div>
+                                            <div class="small text-muted">Full fit (@fitItems.Count pieces)</div>
+                                            <div class="fs-5 fw-bold cad-num">@fitTotal.ToString("C")</div>
+                                        </div>
+                                        <a asp-controller="Cart" asp-action="AddFit" asp-route-id="@fit.LookId"
+                                           aria-label="Add @fit.Title fit to cart" class="btn btn-dark px-4">Add fit to cart</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <p class="visually-hidden" role="status" aria-live="polite"></p>
+            <nav class="fits-markers" aria-label="Choose a fit"></nav>
+        </section>
+    </section>
+}
+
+@if (Model.FeaturedItems.Any())
+{
+    <section class="container cad-section">
+        <div class="cad-section-head">
+            <h2>Featured pieces</h2>
+            <a class="cad-text-link" asp-controller="Products" asp-action="Index">Shop all pieces &rarr;</a>
         </div>
-        <div class="col-md-4">
-            <a class="sb-look" asp-controller="Products" asp-action="Index">
-                <div class="sb-look-img" style="background-image:url('@Url.Content("~/images/looks/look3.jpg")')"></div>
-                <h3>Layered Tailoring</h3>
-                <p>Camel wool overcoat over a black merino turtleneck and suede loafers.</p>
-            </a>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+            @foreach (var item in Model.FeaturedItems)
+            {
+                <div class="col">
+                    <article class="cad-product-card">
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId" class="cad-product-media">
+                            <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl) ? "/images/products/placeholder.jpg" : item.ImageUrl)"
+                                 alt="@item.Name" />
+                        </a>
+                        <div class="cad-product-body">
+                            <h3 class="cad-product-title">
+                                <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">@item.Name</a>
+                            </h3>
+                            <p class="cad-product-meta">@item.Category &middot; Size @item.Size &middot; @item.Color</p>
+                            <p class="cad-product-price">@item.Price.ToString("C")</p>
+                        </div>
+                        <div class="cad-product-footer">
+                            @if (item.StockQuantity > 0)
+                            {
+                                <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@item.ProductId" />
+                                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                                    <button type="submit" class="btn btn-sm btn-dark" aria-label="Add @item.Name to cart">Add to cart</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-secondary">Out of stock</span>
+                            }
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId"
+                               class="btn btn-sm btn-outline-dark" aria-label="Details for @item.Name">Details</a>
+                        </div>
+                    </article>
+                </div>
+            }
         </div>
+    </section>
+}
+
+<section class="container">
+    <div class="cad-band">
+        @if (isSignedIn)
+        {
+            <div>
+                <h2>Manage the catalog.</h2>
+                <p>You are signed in and can add, update, or remove clothing items.</p>
+            </div>
+            <a class="cad-btn-light" asp-controller="Products" asp-action="Create">Add clothing item</a>
+        }
+        else
+        {
+            <div>
+                <h2>Create an account to manage the catalog.</h2>
+                <p>Signed-in members can add, edit, and remove clothing items.</p>
+            </div>
+            <a class="cad-btn-light" asp-area="Identity" asp-page="/Account/Register">Register</a>
+        }
     </div>
 </section>
 
-<section class="container">
-    <div class="sb-band">
-        <h2>Create an account to manage the catalog.</h2>
-        <p>Signed-in members can add, edit, and remove clothing items.</p>
-        <a class="sb-cta sb-cta-light" asp-area="Identity" asp-page="/Account/Register">Register</a>
-    </div>
-</section>
+@section Scripts {
+    <script type="module" src="~/js/featured-fits-carousel.js" asp-append-version="true"></script>
+}

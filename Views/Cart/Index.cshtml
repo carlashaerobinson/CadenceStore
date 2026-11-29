@@ -2,11 +2,15 @@
 @{
     ViewData["Title"] = "Cart";
     var total = Model.Sum(i => i.LineTotal);
+    var totalCount = Model.Sum(i => i.Quantity);
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="mb-0">Cart</h1>
-    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-dark">Back to shop</a>
+<div class="d-flex justify-content-between align-items-baseline mb-4 gap-3 flex-wrap">
+    <div>
+        <h1 class="mb-1">Cart</h1>
+        <p class="text-muted mb-0 cad-num">@totalCount @(totalCount == 1 ? "item" : "items")</p>
+    </div>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-dark">Continue shopping</a>
 </div>
 
 @if (TempData["CartSuccess"] is string success)
@@ -27,64 +31,90 @@
 
 @if (!Model.Any())
 {
-    <p class="text-muted">Your cart is empty.</p>
-    <a asp-controller="Products" asp-action="Index" class="btn btn-dark">Browse shop</a>
+    <div class="cad-panel text-center py-5">
+        <p class="mb-3">Your cart is empty.</p>
+        <div class="d-flex justify-content-center gap-2">
+            <a asp-controller="Products" asp-action="Index" class="btn btn-dark">Browse shop</a>
+            <a href="@Url.Action("Index", "Home")#featured-fits" class="btn btn-outline-dark">View featured fits</a>
+        </div>
+    </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead>
-                <tr>
-                    <th>Item</th>
-                    <th>Price</th>
-                    <th style="width:170px;">Quantity</th>
-                    <th>Subtotal</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
-                {
-                    <tr>
-                        <td>
-                            <div class="d-flex align-items-center gap-3">
-                                @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
-                                {
-                                    <img src="@item.ImageUrl" alt="@item.Name" class="rounded" style="width:56px;height:56px;object-fit:cover;" />
-                                }
-                                <div>
-                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId" class="fw-semibold text-decoration-none text-dark">@item.Name</a>
-                                    <div class="text-muted small">@item.Category &middot; Size @item.Size &middot; @item.Color</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td>@item.UnitPrice.ToString("C")</td>
-                        <td>
-                            <form asp-action="UpdateQuantity" method="post" class="d-flex gap-1">
-                                <input type="hidden" name="id" value="@item.ProductId" />
-                                <input type="number" name="quantity" value="@item.Quantity" min="0" max="@item.StockQuantity"
-                                       class="form-control form-control-sm" style="width:70px;" aria-label="Quantity for @item.Name" />
-                                <button type="submit" class="btn btn-sm btn-outline-secondary">Update</button>
-                            </form>
-                        </td>
-                        <td class="fw-semibold">@item.LineTotal.ToString("C")</td>
-                        <td class="text-end">
-                            <form asp-action="Remove" method="post" class="d-inline">
-                                <input type="hidden" name="id" value="@item.ProductId" />
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <div class="cad-panel p-0 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <caption class="visually-hidden">Shopping cart items</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Item</th>
+                                <th scope="col">Price</th>
+                                <th scope="col" style="width:170px;">Quantity</th>
+                                <th scope="col">Subtotal</th>
+                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="@(string.IsNullOrWhiteSpace(item.ImageUrl) ? "/images/products/placeholder.jpg" : item.ImageUrl)"
+                                                 alt="@item.Name" class="rounded border" style="width:54px;height:72px;object-fit:cover;" />
+                                            <div>
+                                                <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId"
+                                                   class="fw-semibold text-decoration-none">@item.Name</a>
+                                                <div class="text-muted small">@item.Category &middot; Size @item.Size &middot; @item.Color</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="cad-num">@item.UnitPrice.ToString("C")</td>
+                                    <td>
+                                        <form asp-action="UpdateQuantity" method="post" class="d-flex gap-1">
+                                            <input type="hidden" name="id" value="@item.ProductId" />
+                                            <label for="qty-@item.ProductId" class="visually-hidden">Quantity for @item.Name</label>
+                                            <input id="qty-@item.ProductId" type="number" name="quantity" value="@item.Quantity"
+                                                   min="0" max="@item.StockQuantity"
+                                                   class="form-control form-control-sm cad-num" style="width:72px;" />
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                                    aria-label="Update @item.Name quantity">Update</button>
+                                        </form>
+                                    </td>
+                                    <td class="fw-bold cad-num">@item.LineTotal.ToString("C")</td>
+                                    <td class="text-end">
+                                        <form asp-action="Remove" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@item.ProductId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    aria-label="Remove @item.Name">Remove</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center border-top pt-3 mt-2 gap-3">
-        <form asp-action="Clear" method="post">
-            <button type="submit" class="btn btn-outline-secondary btn-sm">Clear cart</button>
-        </form>
-        <div class="fs-5 fw-bold">Total: @total.ToString("C")</div>
+        <div class="col-lg-4">
+            <div class="cad-panel">
+                <h2 class="h4 mb-3">Summary</h2>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Items</span>
+                    <span class="cad-num">@totalCount</span>
+                </div>
+                <div class="d-flex justify-content-between border-top pt-3 mb-3 fs-5 fw-bold">
+                    <span>Total</span>
+                    <span class="cad-num">@total.ToString("C")</span>
+                </div>
+                <p class="small text-muted mb-3">Session cart preview only; no payment or order checkout is connected in this demo.</p>
+                <form asp-action="Clear" method="post">
+                    <button type="submit" class="btn btn-outline-danger w-100">Clear cart</button>
+                </form>
+            </div>
+        </div>
     </div>
 }

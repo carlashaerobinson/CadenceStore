@@ -29,21 +29,7 @@ public class ProductsController(ApplicationDbContext context, IWebHostEnvironmen
         ViewData["Search"] = search;
 
         var items = await query.OrderBy(p => p.Category).ThenBy(p => p.Name).ToListAsync();
-        var featuredFits = await context.Looks
-            .AsNoTracking()
-            .Include(l => l.LookItems)
-            .ThenInclude(li => li.ClothingItem)
-            .OrderBy(l => l.LookId)
-            .ToListAsync();
-
-        var vm = new ProductsIndexViewModel
-        {
-            Items = items,
-            FeaturedFits = featuredFits,
-            CartCount = CartSessionHelper.GetTotalCount(HttpContext.Session)
-        };
-
-        return View(vm);
+        return View(items);
     }
 
     public async Task<IActionResult> Details(int? id)

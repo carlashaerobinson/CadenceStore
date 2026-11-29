@@ -3,15 +3,17 @@
     ViewData["Title"] = "Edit " + Model.Name;
 }
 
-<h1>Edit item</h1>
-<hr />
+<div class="cad-panel mx-auto" style="max-width:740px;">
+    <h1 class="mb-1">Edit item</h1>
+    <p class="text-muted mb-4">Update details for @Model.Name.</p>
 
-<div class="col-lg-8">
     <form asp-action="Edit" asp-route-id="@Model.ProductId" method="post" enctype="multipart/form-data">
         <input type="hidden" asp-for="ProductId" />
         <partial name="_ProductForm" model="Model" />
-        <button type="submit" class="btn btn-dark">Save changes</button>
-        <a asp-action="Index" class="btn btn-link">Cancel</a>
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-dark px-4">Save changes</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
     </form>
 </div>
 
