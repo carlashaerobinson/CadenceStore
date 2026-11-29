@@ -67,7 +67,7 @@ public class ProductsController(ApplicationDbContext context, IWebHostEnvironmen
         }
 
         var uploaded = await ImageUploadHelper.SaveAsync(imageFile, env, "products");
-        item.ImageUrl = uploaded ?? item.ImageUrl.Trim();
+        item.ImageUrl = uploaded ?? (item.ImageUrl ?? string.Empty).Trim();
 
         context.Add(item);
         await context.SaveChangesAsync();
@@ -107,7 +107,7 @@ public class ProductsController(ApplicationDbContext context, IWebHostEnvironmen
         }
 
         var uploaded = await ImageUploadHelper.SaveAsync(imageFile, env, "products");
-        item.ImageUrl = uploaded ?? item.ImageUrl.Trim();
+        item.ImageUrl = uploaded ?? (item.ImageUrl ?? string.Empty).Trim();
 
         try
         {
@@ -160,11 +160,27 @@ public class ProductsController(ApplicationDbContext context, IWebHostEnvironmen
         if (!string.IsNullOrEmpty(item.Category) && !ClothingCategories.All.Contains(item.Category))
             ModelState.AddModelError(nameof(item.Category), "Pick a category from the list.");
 
-        // An uploaded file replaces ImageUrl, so clear any empty-path [Required] error when one is attached.
-        if (imageFile != null && imageFile.Length > 0)
+        var hasUpload = imageFile != null && imageFile.Length > 0;
+        if (hasUpload)
+        {
+            // An uploaded file replaces ImageUrl, so clear any empty-path [Required] error when one is attached.
             ModelState.Remove(nameof(item.ImageUrl));
+        }
+        else if (!string.IsNullOrWhiteSpace(item.ImageUrl) && !IsValidImageSource(item.ImageUrl.Trim()))
+        {
+            ModelState.AddModelError(nameof(item.ImageUrl), "Enter an https:// URL or a /images/... path.");
+        }
 
         var imageError = ImageUploadHelper.Validate(imageFile);
         if (imageError != null) ModelState.AddModelError(nameof(item.ImageUrl), imageError);
+    }
+
+    private static bool IsValidImageSource(string value)
+    {
+        if (value.StartsWith("/images/", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        return Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
+               (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
     }
 }

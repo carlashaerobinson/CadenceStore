@@ -37,9 +37,10 @@ namespace CadenceStore.Models
 		[Range(0, 1000, ErrorMessage = "Stock must be between 0 and 1,000.")]
 		public int StockQuantity { get; set; }
 
-		[Required(ErrorMessage = "Image URL is required.")]
+		[Required(ErrorMessage = "Upload an image or enter an image URL.")]
 		[StringLength(255)]
-		public string ImageUrl { get; set; } = "/images/products/placeholder.jpg";
+		[Display(Name = "Image URL")]
+		public string ImageUrl { get; set; } = string.Empty;
 
 		public ICollection<LookItem> LookItems { get; set; } = new List<LookItem>();
 	}
