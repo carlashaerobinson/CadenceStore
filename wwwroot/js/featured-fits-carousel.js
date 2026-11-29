@@ -105,15 +105,20 @@ function initCarousel(carousel) {
         const anchor = slides[nearestSlideIndex()];
         const before = anchor.offsetLeft;
         const prevSnap = track.style.scrollSnapType;
+        const prevBehavior = track.style.scrollBehavior;
         track.style.scrollSnapType = "none";
+        track.style.scrollBehavior = "auto";
         if (lockOverflow) track.style.overflowX = "hidden";
 
         applyOrderChange();
 
         const diff = anchor.offsetLeft - before;
         if (diff !== 0) {
-            track.scrollBy({ left: diff, behavior: "auto" });
+            track.scrollLeft += diff;
         }
+        // Commit the jump while scrollBehavior is still "auto" before restoring smooth scrolling.
+        void track.scrollLeft;
+        track.style.scrollBehavior = prevBehavior;
 
         if (lockOverflow) {
             requestAnimationFrame(() => {
