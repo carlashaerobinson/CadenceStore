@@ -1,25 +1,43 @@
+using System.Diagnostics;
+using CadenceStore.Data;
 using CadenceStore.Models;
 using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 
-namespace CadenceStore.Controllers
+namespace CadenceStore.Controllers;
+
+public class HomeController(ApplicationDbContext context) : Controller
 {
-	public class HomeController : Controller
-	{
-		public IActionResult Index()
-		{
-			return View();
-		}
+    public async Task<IActionResult> Index()
+    {
+        var featuredFits = await context.Looks
+            .AsNoTracking()
+            .Include(l => l.LookItems)
+            .ThenInclude(li => li.ClothingItem)
+            .OrderBy(l => l.LookId)
+            .ToListAsync();
 
-		public IActionResult Privacy()
-		{
-			return View();
-		}
+        var featuredItems = await context.ClothingItems
+            .AsNoTracking()
+            .OrderBy(p => p.ProductId)
+            .Take(4)
+            .ToListAsync();
 
-		[ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-		public IActionResult Error()
-		{
-			return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-		}
-	}
+        return View(new HomeIndexViewModel
+        {
+            FeaturedFits = featuredFits,
+            FeaturedItems = featuredItems
+        });
+    }
+
+    public IActionResult Privacy()
+    {
+        return View();
+    }
+
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error()
+    {
+        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    }
 }

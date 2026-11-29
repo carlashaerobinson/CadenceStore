@@ -3,17 +3,19 @@
     ViewData["Title"] = "Add item";
 }
 
-<h1>Add item</h1>
-<hr />
+<div class="cad-panel mx-auto" style="max-width:740px;">
+    <h1 class="mb-4">Add item</h1>
 
-<div class="col-lg-8">
     <form asp-action="Create" method="post" enctype="multipart/form-data">
         <partial name="_ProductForm" model="Model" />
-        <button type="submit" class="btn btn-dark">Save item</button>
-        <a asp-action="Index" class="btn btn-link">Cancel</a>
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-dark px-4">Save item</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
     </form>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/product-form.js" asp-append-version="true"></script>
 }

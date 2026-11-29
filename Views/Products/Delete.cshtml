@@ -3,29 +3,28 @@
     ViewData["Title"] = "Delete " + Model.Name;
 }
 
-<h1>Delete item</h1>
-<p class="text-danger fw-semibold">Delete this item?</p>
-<hr />
+<div class="cad-panel mx-auto" style="max-width:740px;">
+    <h1 class="mb-1">Delete item</h1>
+    <p class="text-danger fw-semibold mb-4">Delete @Model.Name?</p>
 
-<div class="row g-4">
-    <div class="col-md-4">
-        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
-        {
-            <img src="@Model.ImageUrl" class="img-fluid rounded" alt="@Model.Name" />
-        }
-    </div>
-    <div class="col-md-8">
-        <dl class="row">
-            <dt class="col-sm-3">Name</dt><dd class="col-sm-9">@Model.Name</dd>
-            <dt class="col-sm-3">Category</dt><dd class="col-sm-9">@Model.Category</dd>
-            <dt class="col-sm-3">Size</dt><dd class="col-sm-9">@Model.Size</dd>
-            <dt class="col-sm-3">Color</dt><dd class="col-sm-9">@Model.Color</dd>
-            <dt class="col-sm-3">Price</dt><dd class="col-sm-9">@Model.Price.ToString("C")</dd>
-        </dl>
+    <div class="row g-4 align-items-start">
+        <div class="col-md-4">
+            <img src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/products/placeholder.jpg" : Model.ImageUrl)"
+                 class="cad-detail-img" alt="@Model.Name" />
+        </div>
+        <div class="col-md-8">
+            <dl class="row mb-4">
+                <dt class="col-sm-3">Name</dt><dd class="col-sm-9">@Model.Name</dd>
+                <dt class="col-sm-3">Category</dt><dd class="col-sm-9">@Model.Category</dd>
+                <dt class="col-sm-3">Size</dt><dd class="col-sm-9">@Model.Size</dd>
+                <dt class="col-sm-3">Color</dt><dd class="col-sm-9">@Model.Color</dd>
+                <dt class="col-sm-3">Price</dt><dd class="col-sm-9 cad-num">@Model.Price.ToString("C")</dd>
+            </dl>
 
-        <form asp-action="Delete" asp-route-id="@Model.ProductId" method="post">
-            <button type="submit" class="btn btn-danger">Delete</button>
-            <a asp-action="Index" class="btn btn-link">Cancel</a>
-        </form>
+            <form asp-action="Delete" asp-route-id="@Model.ProductId" method="post" class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger px-4">Delete</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </form>
+        </div>
     </div>
 </div>

@@ -6,58 +6,60 @@
 
 @if (TempData["Success"] is string message)
 {
-    <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center" role="alert">
+    <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center">
         <span>@message</span>
         <div class="d-flex align-items-center gap-3">
             <a asp-controller="Cart" asp-action="Index" class="alert-link">View cart</a>
-            <button type="button" class="btn-close position-static" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close position-static" data-bs-dismiss="alert"></button>
         </div>
     </div>
 }
 
-<div class="row g-4">
-    <div class="col-md-5">
-        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
-        {
-            <img src="@Model.ImageUrl" class="img-fluid rounded" alt="@Model.Name" />
-        }
-        else
-        {
-            <div class="bg-light text-muted d-flex align-items-center justify-content-center rounded" style="height:360px;">No image</div>
-        }
-    </div>
-    <div class="col-md-7">
-        <h1>@Model.Name</h1>
-        <p class="fs-4 fw-bold">@Model.Price.ToString("C")</p>
-        <p>@Model.Description</p>
+<div class="mb-3">
+    <a asp-action="Index" class="cad-text-link">&larr; Back to shop</a>
+</div>
 
-        <dl class="row">
-            <dt class="col-sm-3">Category</dt><dd class="col-sm-9">@Model.Category</dd>
-            <dt class="col-sm-3">Size</dt><dd class="col-sm-9">@Model.Size</dd>
-            <dt class="col-sm-3">Color</dt><dd class="col-sm-9">@Model.Color</dd>
-            <dt class="col-sm-3">In stock</dt><dd class="col-sm-9">@Model.StockQuantity</dd>
-        </dl>
+<div class="cad-panel">
+    <div class="row g-4 g-lg-5 align-items-start">
+        <div class="col-md-5">
+            <img src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/products/placeholder.jpg" : Model.ImageUrl)"
+                 class="cad-detail-img" alt="@Model.Name" />
+        </div>
+        <div class="col-md-7">
+            <span class="fits-tag mb-2">@Model.Category</span>
+            <h1 class="mt-1 mb-2">@Model.Name</h1>
+            <p class="fs-3 fw-bold cad-num mb-3">@Model.Price.ToString("C")</p>
+            <p class="text-muted mb-4">@Model.Description</p>
 
-        <div class="d-flex flex-wrap gap-2 mt-4">
-            @if (Model.StockQuantity > 0)
-            {
-                <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
-                    <input type="hidden" name="id" value="@Model.ProductId" />
-                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-                    <button type="submit" class="btn btn-dark">Add to cart</button>
-                </form>
-            }
-            else
-            {
-                <button type="button" class="btn btn-secondary" disabled>Out of stock</button>
-            }
-            <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-dark">View cart</a>
-            <a asp-action="Index" class="btn btn-link">Back to all items</a>
-            @if (isSignedIn)
-            {
-                <a asp-action="Edit" asp-route-id="@Model.ProductId" class="btn btn-outline-secondary">Edit</a>
-                <a asp-action="Delete" asp-route-id="@Model.ProductId" class="btn btn-outline-danger">Delete</a>
-            }
+            <dl class="row border-top border-bottom py-3 mb-4">
+                <dt class="col-sm-3">Size</dt>
+                <dd class="col-sm-9">@Model.Size</dd>
+                <dt class="col-sm-3">Color</dt>
+                <dd class="col-sm-9">@Model.Color</dd>
+                <dt class="col-sm-3 mb-0">Stock</dt>
+                <dd class="col-sm-9 mb-0 cad-num">@(Model.StockQuantity > 0 ? $"{Model.StockQuantity} left" : "Out of stock")</dd>
+            </dl>
+
+            <div class="d-flex flex-wrap gap-2">
+                @if (Model.StockQuantity > 0)
+                {
+                    <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@Model.ProductId" />
+                        <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                        <button type="submit" class="btn btn-dark px-4">Add to cart</button>
+                    </form>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-secondary" disabled>Out of stock</button>
+                }
+                <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-dark">View cart</a>
+                @if (isSignedIn)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.ProductId" class="btn btn-outline-secondary">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@Model.ProductId" class="btn btn-outline-danger">Delete</a>
+                }
+            </div>
         </div>
     </div>
 </div>
