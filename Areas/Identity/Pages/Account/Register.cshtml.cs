@@ -53,9 +53,19 @@ public class RegisterModel(
 
         if (ModelState.IsValid)
         {
+            var email = Input.Email.Trim();
+
+            if (await userManager.FindByEmailAsync(email) != null ||
+                await userManager.FindByNameAsync(email) != null)
+            {
+                ModelState.AddModelError("Input.Email", "An account with this email already exists.");
+                ReturnUrl = returnUrl;
+                return Page();
+            }
+
             var user = new IdentityUser();
-            await userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
-            await GetEmailStore().SetEmailAsync(user, Input.Email, CancellationToken.None);
+            await userStore.SetUserNameAsync(user, email, CancellationToken.None);
+            await GetEmailStore().SetEmailAsync(user, email, CancellationToken.None);
 
             var result = await userManager.CreateAsync(user, Input.Password);
 
@@ -73,13 +83,13 @@ public class RegisterModel(
                     protocol: Request.Scheme);
 
                 await emailSender.SendEmailAsync(
-                    Input.Email,
+                    email,
                     "Confirm your email",
                     $"Confirm your Sonnet account by <a href='{HtmlEncoder.Default.Encode(callbackUrl!)}'>clicking here</a>.");
 
                 if (userManager.Options.SignIn.RequireConfirmedAccount)
                 {
-                    return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl });
+                    return RedirectToPage("RegisterConfirmation", new { email, returnUrl });
                 }
 
                 await signInManager.SignInAsync(user, isPersistent: false);

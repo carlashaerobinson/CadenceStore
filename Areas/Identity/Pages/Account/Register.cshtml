@@ -38,4 +38,14 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById("registerForm")?.addEventListener("submit", function () {
+            if (window.jQuery && !window.jQuery(this).valid()) return;
+            var btn = document.getElementById("registerSubmit");
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Creating account...";
+            }
+        });
+    </script>
 }
