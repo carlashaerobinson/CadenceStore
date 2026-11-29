@@ -7,13 +7,10 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
     <h1 class="mb-0">Shop</h1>
-    <div class="d-flex gap-2">
-        <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-dark">Cart (@Model.CartCount)</a>
-        @if (isSignedIn)
-        {
-            <a asp-action="Create" class="btn btn-dark">Add item</a>
-        }
-    </div>
+    @if (isSignedIn)
+    {
+        <a asp-action="Create" class="btn btn-dark">Add item</a>
+    }
 </div>
 
 @if (TempData["Success"] is string message)
@@ -41,7 +38,7 @@
     <section class="fits-carousel mb-4" aria-roledescription="carousel" aria-label="Featured fits">
         <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
             <h2 class="h6 mb-0">Featured fits</h2>
-            <small class="text-muted">Temporary placement: Featured Fits moves to the Home page (T10) once the Home layout is built.</small>
+            <small class="text-muted">Temporary spot: this carousel moves into the Home page Featured Fits section.</small>
         </div>
 
         <div class="fits-carousel-viewport">
@@ -124,11 +121,11 @@ else
                 <div class="card h-100">
                     @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
                     {
-                        <img src="@item.ImageUrl" class="card-img-top" alt="@item.Name" style="height:240px;object-fit:cover;" />
+                        <img src="@item.ImageUrl" class="card-img-top" alt="@item.Name" />
                     }
                     else
                     {
-                        <div class="bg-light text-muted d-flex align-items-center justify-content-center" style="height:240px;">No image</div>
+                        <div class="card-img-top text-muted d-flex align-items-center justify-content-center">No image</div>
                     }
                     <div class="card-body">
                         <h5 class="card-title">@item.Name</h5>
