@@ -47,7 +47,7 @@ namespace CadenceStore.Services
 
             //ASSIGNING VALUES TO THE MEMBER VARIABLES 
             // Sets what the person receiving the email will see as the from email. Instantiating with the from setting from EmailSettings object
-            messageObject.From = new MailAddress(_settings.From.Trim());
+            messageObject.From = new MailAddress(_settings.From.Trim(), "Sonnet");
 
             // Sets who receives the email.
             messageObject.To.Add(email);
