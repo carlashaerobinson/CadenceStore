@@ -75,7 +75,7 @@ public class RegisterModel(
                 await emailSender.SendEmailAsync(
                     Input.Email,
                     "Confirm your email",
-                    $"Confirm your CÁDENCE account by <a href='{HtmlEncoder.Default.Encode(callbackUrl!)}'>clicking here</a>.");
+                    $"Confirm your Sonnet account by <a href='{HtmlEncoder.Default.Encode(callbackUrl!)}'>clicking here</a>.");
 
                 if (userManager.Options.SignIn.RequireConfirmedAccount)
                 {
