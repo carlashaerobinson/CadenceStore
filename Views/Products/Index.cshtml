@@ -19,30 +19,29 @@
 
 @if (TempData["Success"] is string message)
 {
-    <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center" role="alert">
+    <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center">
         <span>@message</span>
         <div class="d-flex align-items-center gap-3">
             <a asp-controller="Cart" asp-action="Index" class="alert-link">View cart</a>
-            <button type="button" class="btn-close position-static" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close position-static" data-bs-dismiss="alert"></button>
         </div>
     </div>
 }
 
 @if (TempData["CartNotice"] is string notice)
 {
-    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+    <div class="alert alert-warning alert-dismissible fade show">
         @notice
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 }
 
-<search class="cad-filter-bar mb-4">
+<div class="cad-filter-bar mb-4">
     <form method="get" asp-action="Index" class="row g-2 align-items-end">
         <div class="col-md-5">
             <label for="shop-search" class="form-label">Search</label>
             <input id="shop-search" type="search" name="search" value="@ViewData["Search"]"
-                   class="form-control" placeholder="Name or color"
-                   autocorrect="off" autocapitalize="none" spellcheck="false" />
+                   class="form-control" placeholder="Name or color" />
         </div>
         <div class="col-md-3">
             <label for="shop-category" class="form-label">Category</label>
@@ -61,7 +60,7 @@
             <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
         </div>
     </form>
-</search>
+</div>
 
 @if (!itemList.Any())
 {
@@ -98,17 +97,16 @@ else
                             <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
                                 <input type="hidden" name="id" value="@item.ProductId" />
                                 <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                <button type="submit" class="btn btn-sm btn-dark" aria-label="Add @item.Name to cart">Add to cart</button>
+                                <button type="submit" class="btn btn-sm btn-dark">Add to cart</button>
                             </form>
                         }
-                        <a asp-action="Details" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-dark"
-                           aria-label="Details for @item.Name">Details</a>
+                        <a asp-action="Details" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-dark">Details</a>
 
                         @if (isSignedIn)
                         {
                             <div class="cad-staff-links">
-                                <a asp-action="Edit" asp-route-id="@item.ProductId" aria-label="Edit @item.Name">Edit</a>
-                                <a asp-action="Delete" asp-route-id="@item.ProductId" class="text-danger" aria-label="Delete @item.Name">Delete</a>
+                                <a asp-action="Edit" asp-route-id="@item.ProductId">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@item.ProductId" class="text-danger">Delete</a>
                             </div>
                         }
                     </div>

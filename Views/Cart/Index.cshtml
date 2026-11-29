@@ -10,22 +10,22 @@
         <h1 class="mb-1">Cart</h1>
         <p class="text-muted mb-0 cad-num">@totalCount @(totalCount == 1 ? "item" : "items")</p>
     </div>
-    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-dark">Continue shopping</a>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-dark">Keep shopping</a>
 </div>
 
 @if (TempData["CartSuccess"] is string success)
 {
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <div class="alert alert-success alert-dismissible fade show">
         @success
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 }
 
 @if (TempData["CartNotice"] is string notice)
 {
-    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+    <div class="alert alert-warning alert-dismissible fade show">
         @notice
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 }
 
@@ -35,7 +35,7 @@
         <p class="mb-3">Your cart is empty.</p>
         <div class="d-flex justify-content-center gap-2">
             <a asp-controller="Products" asp-action="Index" class="btn btn-dark">Browse shop</a>
-            <a href="@Url.Action("Index", "Home")#featured-fits" class="btn btn-outline-dark">View featured fits</a>
+            <a href="@Url.Action("Index", "Home")#featured-fits" class="btn btn-outline-dark">See featured fits</a>
         </div>
     </div>
 }
@@ -46,14 +46,13 @@ else
             <div class="cad-panel p-0 overflow-hidden">
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
-                        <caption class="visually-hidden">Shopping cart items</caption>
                         <thead>
                             <tr>
-                                <th scope="col">Item</th>
-                                <th scope="col">Price</th>
-                                <th scope="col" style="width:170px;">Quantity</th>
-                                <th scope="col">Subtotal</th>
-                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                                <th>Item</th>
+                                <th>Price</th>
+                                <th style="width:170px;">Quantity</th>
+                                <th>Subtotal</th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -75,20 +74,17 @@ else
                                     <td>
                                         <form asp-action="UpdateQuantity" method="post" class="d-flex gap-1">
                                             <input type="hidden" name="id" value="@item.ProductId" />
-                                            <label for="qty-@item.ProductId" class="visually-hidden">Quantity for @item.Name</label>
-                                            <input id="qty-@item.ProductId" type="number" name="quantity" value="@item.Quantity"
+                                            <input type="number" name="quantity" value="@item.Quantity"
                                                    min="0" max="@item.StockQuantity"
                                                    class="form-control form-control-sm cad-num" style="width:72px;" />
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary"
-                                                    aria-label="Update @item.Name quantity">Update</button>
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">Update</button>
                                         </form>
                                     </td>
                                     <td class="fw-bold cad-num">@item.LineTotal.ToString("C")</td>
                                     <td class="text-end">
                                         <form asp-action="Remove" method="post" class="d-inline">
                                             <input type="hidden" name="id" value="@item.ProductId" />
-                                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                    aria-label="Remove @item.Name">Remove</button>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
                                         </form>
                                     </td>
                                 </tr>
@@ -106,11 +102,10 @@ else
                     <span class="text-muted">Items</span>
                     <span class="cad-num">@totalCount</span>
                 </div>
-                <div class="d-flex justify-content-between border-top pt-3 mb-3 fs-5 fw-bold">
+                <div class="d-flex justify-content-between border-top pt-3 mb-4 fs-5 fw-bold">
                     <span>Total</span>
                     <span class="cad-num">@total.ToString("C")</span>
                 </div>
-                <p class="small text-muted mb-3">Session cart preview only; no payment or order checkout is connected in this demo.</p>
                 <form asp-action="Clear" method="post">
                     <button type="submit" class="btn btn-outline-danger w-100">Clear cart</button>
                 </form>

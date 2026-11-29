@@ -9,10 +9,10 @@
     <div class="container">
         <div class="cad-hero-card">
             <h1>Clothes for the week.</h1>
-            <p>Everyday essentials and paired outfits you can load straight into your cart.</p>
+            <p>Individual pieces and paired outfits ready for your cart.</p>
             <div class="d-flex flex-wrap align-items-center gap-3">
-                <a class="btn btn-dark px-4 py-2" asp-controller="Products" asp-action="Index">Shop the catalog</a>
-                <a class="cad-text-link" href="#featured-fits">Browse featured fits &rarr;</a>
+                <a class="btn btn-dark px-4 py-2" asp-controller="Products" asp-action="Index">Shop now</a>
+                <a class="cad-text-link" href="#featured-fits">Featured fits &rarr;</a>
             </div>
         </div>
     </div>
@@ -21,7 +21,7 @@
 <section class="container cad-section">
     <div class="cad-section-head">
         <h2>Shop by category</h2>
-        <a class="cad-text-link" asp-controller="Products" asp-action="Index">View all items &rarr;</a>
+        <a class="cad-text-link" asp-controller="Products" asp-action="Index">View all &rarr;</a>
     </div>
     <div class="row g-3">
         @foreach (var category in CadenceStore.Models.ClothingCategories.All)
@@ -29,7 +29,7 @@
             <div class="col-6 col-md-4 col-lg">
                 <a class="cad-cat-tile" asp-controller="Products" asp-action="Index" asp-route-category="@category">
                     <span>@category</span>
-                    <span aria-hidden="true">&rarr;</span>
+                    <span>&rarr;</span>
                 </a>
             </div>
         }
@@ -38,32 +38,28 @@
 
 @if (Model.FeaturedFits.Any())
 {
-    var fitCount = Model.FeaturedFits.Count;
     <section id="featured-fits" class="container cad-section">
         <div class="cad-section-head">
             <h2>Featured fits</h2>
-            <span class="text-muted small">Load a full outfit to your cart in one click</span>
         </div>
 
-        <section class="fits-carousel" aria-roledescription="carousel" aria-label="Featured fits">
+        <div class="fits-carousel">
             <div class="fits-carousel-viewport">
                 <div class="fits-carousel-controls">
-                    <button type="button" class="fits-nav-btn" data-direction="previous" aria-label="Previous slide">&larr;</button>
-                    <button type="button" class="fits-nav-btn" data-direction="next" aria-label="Next slide">&rarr;</button>
+                    <button type="button" class="fits-nav-btn" data-direction="previous">&larr;</button>
+                    <button type="button" class="fits-nav-btn" data-direction="next">&rarr;</button>
                 </div>
 
-                <div class="fits-track" tabindex="0" role="group" aria-label="Featured fits">
-                    @for (var i = 0; i < fitCount; i++)
+                <div class="fits-track">
+                    @foreach (var fit in Model.FeaturedFits)
                     {
-                        var fit = Model.FeaturedFits[i];
                         var fitItems = fit.LookItems
                             .Where(li => li.ClothingItem != null)
                             .Select(li => li.ClothingItem!)
                             .ToList();
                         var fitTotal = fitItems.Sum(x => x.Price);
 
-                        <div class="fits-slide" role="group" aria-roledescription="slide"
-                             aria-label="@($"{i + 1} of {fitCount}")" data-marker-name="@($"Show {fit.Title}")">
+                        <div class="fits-slide">
                             <div class="fits-look-grid">
                                 <img src="@(string.IsNullOrWhiteSpace(fit.CoverImageUrl) ? "/images/looks/placeholder.jpg" : fit.CoverImageUrl)"
                                      alt="@fit.Title" class="fits-photo" />
@@ -85,11 +81,10 @@
 
                                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
                                         <div>
-                                            <div class="small text-muted">Full fit (@fitItems.Count pieces)</div>
+                                            <div class="small text-muted">@fitItems.Count pieces</div>
                                             <div class="fs-5 fw-bold cad-num">@fitTotal.ToString("C")</div>
                                         </div>
-                                        <a asp-controller="Cart" asp-action="AddFit" asp-route-id="@fit.LookId"
-                                           aria-label="Add @fit.Title fit to cart" class="btn btn-dark px-4">Add fit to cart</a>
+                                        <a asp-controller="Cart" asp-action="AddFit" asp-route-id="@fit.LookId" class="btn btn-dark px-4">Add fit to cart</a>
                                     </div>
                                 </div>
                             </div>
@@ -98,9 +93,8 @@
                 </div>
             </div>
 
-            <p class="visually-hidden" role="status" aria-live="polite"></p>
-            <nav class="fits-markers" aria-label="Choose a fit"></nav>
-        </section>
+            <div class="fits-markers"></div>
+        </div>
     </section>
 }
 
@@ -109,7 +103,7 @@
     <section class="container cad-section">
         <div class="cad-section-head">
             <h2>Featured pieces</h2>
-            <a class="cad-text-link" asp-controller="Products" asp-action="Index">Shop all pieces &rarr;</a>
+            <a class="cad-text-link" asp-controller="Products" asp-action="Index">View all &rarr;</a>
         </div>
 
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
@@ -134,15 +128,14 @@
                                 <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
                                     <input type="hidden" name="id" value="@item.ProductId" />
                                     <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-                                    <button type="submit" class="btn btn-sm btn-dark" aria-label="Add @item.Name to cart">Add to cart</button>
+                                    <button type="submit" class="btn btn-sm btn-dark">Add to cart</button>
                                 </form>
                             }
                             else
                             {
                                 <span class="badge text-bg-secondary">Out of stock</span>
                             }
-                            <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId"
-                               class="btn btn-sm btn-outline-dark" aria-label="Details for @item.Name">Details</a>
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-dark">Details</a>
                         </div>
                     </article>
                 </div>
@@ -156,16 +149,16 @@
         @if (isSignedIn)
         {
             <div>
-                <h2>Manage the catalog.</h2>
-                <p>You are signed in and can add, update, or remove clothing items.</p>
+                <h2>New stock to add?</h2>
+                <p>Put new pieces straight into the shop.</p>
             </div>
-            <a class="cad-btn-light" asp-controller="Products" asp-action="Create">Add clothing item</a>
+            <a class="cad-btn-light" asp-controller="Products" asp-action="Create">Add item</a>
         }
         else
         {
             <div>
-                <h2>Create an account to manage the catalog.</h2>
-                <p>Signed-in members can add, edit, and remove clothing items.</p>
+                <h2>Member access</h2>
+                <p>Create an account to add and update pieces in the shop.</p>
             </div>
             <a class="cad-btn-light" asp-area="Identity" asp-page="/Account/Register">Register</a>
         }

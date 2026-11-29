@@ -16,30 +16,26 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <a href="#main-content" class="cad-skip-link visually-hidden-focusable">Skip to main content</a>
-
     <header class="cad-header">
-        <nav class="navbar navbar-expand-lg cad-nav" aria-label="Primary">
+        <nav class="navbar navbar-expand-lg cad-nav">
             <div class="container">
                 <a class="cad-brand" asp-area="" asp-controller="Home" asp-action="Index">CÁDENCE</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle menu">
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Products" asp-action="Index">Shop</a></li>
-                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home")#featured-fits">Featured fits</a></li>
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
                             <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Products" asp-action="Create">Add item</a></li>
                         }
                     </ul>
                     <div class="d-flex flex-wrap align-items-center gap-2 gap-lg-3">
-                        <a class="cad-cart-link" asp-area="" asp-controller="Cart" asp-action="Index"
-                           aria-label="@(cartCount > 0 ? $"Cart, {cartCount} items" : "Cart")">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <a class="cad-cart-link" asp-area="" asp-controller="Cart" asp-action="Index">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                 <path d="M6 7h12l-1 13H7L6 7z" />
                                 <path d="M9 7a3 3 0 0 1 6 0" />
                             </svg>
@@ -52,7 +48,7 @@
 
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
-                            <a class="cad-user-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage account">@User.Identity.Name</a>
+                            <a class="cad-user-link" asp-area="Identity" asp-page="/Account/Manage/Index">@User.Identity.Name</a>
                             <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post" class="d-inline">
                                 <button type="submit" class="cad-nav-btn-outline">Log out</button>
                             </form>
@@ -68,7 +64,7 @@
         </nav>
     </header>
 
-    <main id="main-content" tabindex="-1" role="main" class="cad-main">
+    <main role="main" class="cad-main">
         @if (fullBleed)
         {
             @RenderBody()

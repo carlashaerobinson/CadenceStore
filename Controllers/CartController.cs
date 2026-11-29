@@ -79,7 +79,7 @@ public class CartController(ApplicationDbContext context) : Controller
         CartSessionHelper.SaveEntries(HttpContext.Session, entries);
 
         if (addedCount > 0)
-            TempData["CartSuccess"] = $"Added {fit.Title} ({addedCount} {(addedCount == 1 ? "item" : "items")}) to cart.";
+            TempData["CartSuccess"] = $"Added {fit.Title} to cart.";
         if (skippedOutOfStock > 0)
             TempData["CartNotice"] = $"{skippedOutOfStock} out-of-stock {(skippedOutOfStock == 1 ? "item was" : "items were")} skipped.";
 

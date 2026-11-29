@@ -4,8 +4,7 @@
 }
 
 <div class="cad-panel mx-auto" style="max-width:740px;">
-    <h1 class="mb-1">Edit item</h1>
-    <p class="text-muted mb-4">Update details for @Model.Name.</p>
+    <h1 class="mb-4">Edit @Model.Name</h1>
 
     <form asp-action="Edit" asp-route-id="@Model.ProductId" method="post" enctype="multipart/form-data">
         <input type="hidden" asp-for="ProductId" />

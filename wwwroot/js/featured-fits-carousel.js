@@ -10,7 +10,6 @@ function initCarousel(carousel) {
     const prevBtn = carousel.querySelector('[data-direction="previous"]');
     const nextBtn = carousel.querySelector('[data-direction="next"]');
     const markersNav = carousel.querySelector(".fits-markers");
-    const status = carousel.querySelector('[role="status"]');
 
     if (!track || slides.length <= 1) {
         if (prevBtn) prevBtn.hidden = true;
@@ -20,13 +19,11 @@ function initCarousel(carousel) {
 
     const canLoop = slides.length >= 3;
     const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let settledIndex = 0;
     let pendingTarget = null;
     let pendingStartScrollLeft = null;
     let replayDirection = null;
     let rafId = 0;
     let debounceTimer = 0;
-    let suppressLiveAnnouncements = true;
 
     if (canLoop) {
         carousel.dataset.loop = "true";
@@ -35,11 +32,9 @@ function initCarousel(carousel) {
         }
     }
 
-    // Build direct slide marker buttons from each slide's data-marker-name.
-    const markers = slides.map((slide, idx) => {
+    const markers = slides.map((_, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.setAttribute("aria-label", slide.dataset.markerName || `Slide ${idx + 1}`);
         btn.addEventListener("click", () => goToSlide(idx));
         markersNav?.appendChild(btn);
         return btn;
@@ -70,33 +65,24 @@ function initCarousel(carousel) {
 
     function setActiveMarker(idx) {
         for (let i = 0; i < markers.length; i++) {
-            if (i === idx) markers[i].setAttribute("aria-current", "true");
-            else markers[i].removeAttribute("aria-current");
+            markers[i].classList.toggle("is-active", i === idx);
         }
     }
 
     function updateFiniteButtons(idx) {
         if (canLoop) return;
-        const atStart = idx === 0;
-        const atEnd = idx === slides.length - 1;
-        if (prevBtn) {
-            if (atStart && document.activeElement === prevBtn && nextBtn) nextBtn.focus();
-            prevBtn.disabled = atStart;
-        }
-        if (nextBtn) {
-            if (atEnd && document.activeElement === nextBtn && prevBtn) prevBtn.focus();
-            nextBtn.disabled = atEnd;
-        }
+        if (prevBtn) prevBtn.disabled = idx === 0;
+        if (nextBtn) nextBtn.disabled = idx === slides.length - 1;
     }
 
-    function scrollToSlideElement(slide, instant = false) {
+    function scrollToSlideElement(slide) {
         const trackCenter = track.scrollLeft + track.clientWidth / 2;
         const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
         const delta = slideCenter - trackCenter;
         if (Math.abs(delta) < 1) return false;
         track.scrollBy({
             left: delta,
-            behavior: instant || reducedMotion() ? "auto" : "smooth"
+            behavior: reducedMotion() ? "auto" : "smooth"
         });
         return true;
     }
@@ -116,7 +102,6 @@ function initCarousel(carousel) {
         if (diff !== 0) {
             track.scrollLeft += diff;
         }
-        // Commit the jump while scrollBehavior is still "auto" before restoring smooth scrolling.
         void track.scrollLeft;
         track.style.scrollBehavior = prevBehavior;
 
@@ -150,13 +135,11 @@ function initCarousel(carousel) {
         pendingStartScrollLeft = track.scrollLeft;
         setActiveMarker(targetIdx);
 
-        const started = scrollToSlideElement(targetEl);
-        if (!started) finishSettle();
+        if (!scrollToSlideElement(targetEl)) finishSettle();
     }
 
     function goToSlide(targetIdx) {
         if (targetIdx === nearestSlideIndex() && pendingTarget == null) return;
-        suppressLiveAnnouncements = false;
 
         if (canLoop) {
             compensateOrderChange(() => {
@@ -168,8 +151,7 @@ function initCarousel(carousel) {
         pendingStartScrollLeft = track.scrollLeft;
         setActiveMarker(targetIdx);
 
-        const started = scrollToSlideElement(slides[targetIdx]);
-        if (!started) finishSettle();
+        if (!scrollToSlideElement(slides[targetIdx])) finishSettle();
     }
 
     function finishSettle() {
@@ -184,23 +166,14 @@ function initCarousel(carousel) {
         const current = nearestSlideIndex();
         const wasInDomOrder = canLoop && track.style.getPropertyValue("--current") === "initial";
 
-        if (canLoop) {
-            const currentVal = track.style.getPropertyValue("--current");
-            if (currentVal !== String(current)) {
-                compensateOrderChange(() => {
-                    track.style.setProperty("--current", String(current));
-                }, !wasInDomOrder);
-            }
+        if (canLoop && track.style.getPropertyValue("--current") !== String(current)) {
+            compensateOrderChange(() => {
+                track.style.setProperty("--current", String(current));
+            }, !wasInDomOrder);
         }
 
         setActiveMarker(current);
         updateFiniteButtons(current);
-
-        if (!suppressLiveAnnouncements && current !== settledIndex && status) {
-            status.textContent = `Slide ${current + 1} of ${slides.length}`;
-        }
-        settledIndex = current;
-        suppressLiveAnnouncements = false;
 
         if (replayDirection) {
             const dir = replayDirection;
@@ -209,18 +182,11 @@ function initCarousel(carousel) {
         }
     }
 
-    prevBtn?.addEventListener("click", () => {
-        suppressLiveAnnouncements = false;
-        step("previous");
-    });
-    nextBtn?.addEventListener("click", () => {
-        suppressLiveAnnouncements = false;
-        step("next");
-    });
+    prevBtn?.addEventListener("click", () => step("previous"));
+    nextBtn?.addEventListener("click", () => step("next"));
 
     track.addEventListener("scroll", () => {
         if (pendingTarget !== null) return;
-        suppressLiveAnnouncements = false;
         if (!rafId) {
             rafId = requestAnimationFrame(() => {
                 rafId = 0;
@@ -237,7 +203,6 @@ function initCarousel(carousel) {
         track.addEventListener("scrollend", finishSettle);
     }
 
-    // Initial sync with silent status region.
     if (canLoop) {
         compensateOrderChange(() => {
             track.style.setProperty("--current", "0");
@@ -245,5 +210,4 @@ function initCarousel(carousel) {
     }
     setActiveMarker(0);
     updateFiniteButtons(0);
-    settledIndex = 0;
 }

@@ -50,13 +50,12 @@
 <div class="row">
     <div class="col-md-6 mb-3">
         <label for="imageFile" class="form-label">Upload image</label>
-        <input type="file" id="imageFile" name="imageFile" class="form-control"
-               accept=".jpg,.jpeg,.png,.webp,.gif" aria-describedby="imageHelp" />
+        <input type="file" id="imageFile" name="imageFile" class="form-control" accept=".jpg,.jpeg,.png,.webp,.gif" />
     </div>
     <div class="col-md-6 mb-3">
         <label asp-for="ImageUrl" class="form-label"></label>
-        <input asp-for="ImageUrl" class="form-control" placeholder="/images/products/shirt.jpg" aria-describedby="imageHelp" />
+        <input asp-for="ImageUrl" class="form-control" placeholder="/images/products/shirt.jpg" />
         <span asp-validation-for="ImageUrl" class="text-danger small"></span>
     </div>
 </div>
-<div id="imageHelp" class="form-text">Upload an image (2 MB max) or enter a path. Uploaded files take priority.</div>
+<div class="form-text">Upload an image (2 MB max) or enter a path. Uploaded files take priority.</div>

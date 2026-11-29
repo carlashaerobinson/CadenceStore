@@ -20,7 +20,6 @@
 
 html {
     font-size: 16px;
-    scrollbar-color: var(--cad-line-strong) var(--cad-ground);
 }
 
 body {
@@ -65,33 +64,9 @@ a:hover {
     color: var(--cad-terracotta);
 }
 
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid var(--cad-terracotta);
-    outline-offset: 2px;
-}
-
-.cad-skip-link {
-    position: absolute;
-    left: 0.75rem;
-    top: 0.75rem;
-    z-index: 1050;
-    padding: 0.65rem 1rem;
-    background: var(--cad-ink);
-    color: var(--cad-ground);
-    border: 1px solid var(--cad-ochre);
-    border-radius: var(--cad-radius);
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.cad-skip-link:hover {
-    color: var(--cad-ochre-tint);
-}
-
 /* ---------- Header & navigation ---------- */
 .cad-header {
     background-color: var(--cad-ink);
-    border-bottom: 2px solid var(--cad-ochre);
 }
 
 .cad-nav {
@@ -119,8 +94,7 @@ a:hover {
     text-decoration: none;
 }
 
-.cad-nav .nav-link:hover,
-.cad-nav .nav-link:focus-visible {
+.cad-nav .nav-link:hover {
     color: var(--cad-ochre-tint);
 }
 
@@ -161,7 +135,7 @@ a:hover {
 
 .cad-cart-link:hover {
     background-color: rgba(247, 246, 242, 0.1);
-    border-color: var(--cad-ochre);
+    border-color: rgba(247, 246, 242, 0.65);
     color: var(--cad-ochre-tint);
 }
 
@@ -223,7 +197,6 @@ a:hover {
     color: var(--cad-sage);
     padding: 2rem 0;
     margin-top: 4.5rem;
-    border-top: 1px solid var(--cad-ink-soft);
     font-size: 0.875rem;
 }
 
@@ -258,7 +231,7 @@ a:hover {
 .cad-hero-card {
     background: rgba(247, 246, 242, 0.96);
     border: 1px solid var(--cad-line);
-    border-top: 3px solid var(--cad-ochre);
+    border-radius: var(--cad-radius);
     box-shadow: var(--cad-shadow);
     padding: 2rem 2.25rem;
     margin-bottom: 2.5rem;
@@ -502,7 +475,7 @@ a:hover {
     transition: width 0.18s ease, background-color 0.18s ease;
 }
 
-.fits-markers button[aria-current="true"]::before {
+.fits-markers button.is-active::before {
     width: 20px;
     background: var(--cad-ink);
     border-color: var(--cad-ink);
@@ -512,7 +485,7 @@ a:hover {
 .cad-band {
     background: var(--cad-ink);
     color: var(--cad-ground);
-    border-top: 3px solid var(--cad-ochre);
+    border-radius: var(--cad-radius);
     padding: 2.25rem 2.5rem;
     margin-top: 4rem;
     display: flex;
@@ -722,11 +695,6 @@ a:hover {
 .form-select:focus {
     border-color: var(--cad-ink);
     box-shadow: 0 0 0 0.2rem rgba(200, 146, 50, 0.28);
-}
-
-.form-control:user-invalid,
-.form-select:user-invalid {
-    border-color: var(--cad-terracotta);
 }
 
 .form-label {
