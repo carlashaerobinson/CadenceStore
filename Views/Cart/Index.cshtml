@@ -1,0 +1,90 @@
+@model List<CadenceStore.Models.CartItemViewModel>
+@{
+    ViewData["Title"] = "Cart";
+    var total = Model.Sum(i => i.LineTotal);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Cart</h1>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-dark">Back to shop</a>
+</div>
+
+@if (TempData["CartSuccess"] is string success)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @success
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["CartNotice"] is string notice)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @notice
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Your cart is empty.</p>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-dark">Browse shop</a>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Price</th>
+                    <th style="width:170px;">Quantity</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl" alt="@item.Name" class="rounded" style="width:56px;height:56px;object-fit:cover;" />
+                                }
+                                <div>
+                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId" class="fw-semibold text-decoration-none text-dark">@item.Name</a>
+                                    <div class="text-muted small">@item.Category &middot; Size @item.Size &middot; @item.Color</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@item.UnitPrice.ToString("C")</td>
+                        <td>
+                            <form asp-action="UpdateQuantity" method="post" class="d-flex gap-1">
+                                <input type="hidden" name="id" value="@item.ProductId" />
+                                <input type="number" name="quantity" value="@item.Quantity" min="0" max="@item.StockQuantity"
+                                       class="form-control form-control-sm" style="width:70px;" aria-label="Quantity for @item.Name" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Update</button>
+                            </form>
+                        </td>
+                        <td class="fw-semibold">@item.LineTotal.ToString("C")</td>
+                        <td class="text-end">
+                            <form asp-action="Remove" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@item.ProductId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center border-top pt-3 mt-2 gap-3">
+        <form asp-action="Clear" method="post">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Clear cart</button>
+        </form>
+        <div class="fs-5 fw-bold">Total: @total.ToString("C")</div>
+    </div>
+}

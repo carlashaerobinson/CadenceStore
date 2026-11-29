@@ -1,3 +1,8 @@
+@using CadenceStore.Helpers
+@{
+    var cartCount = CartSessionHelper.GetTotalCount(Context.Session);
+    var fullBleed = ViewData["FullBleed"] as bool? == true;
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,37 +18,37 @@
     <header class="sb-header">
         <nav class="navbar navbar-expand-lg sb-nav">
             <div class="container">
-                <a class="sb-brand" asp-controller="Home" asp-action="Index">CÁDENCE</a>
+                <a class="sb-brand" asp-area="" asp-controller="Home" asp-action="Index">CÁDENCE</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Index">Shop clothing</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Looks" asp-action="Index">Get the Look</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Products" asp-action="Index">Shop</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Cart" asp-action="Index">Cart@(cartCount > 0 ? $" ({cartCount})" : "")</a></li>
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Create">Add item</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Looks" asp-action="Create">Add look</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Products" asp-action="Create">Add item</a></li>
                         }
                     </ul>
                     <ul class="navbar-nav align-items-lg-center">
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
-                            <li class="nav-item"><span class="sb-user">Hi, @User.Identity.Name</span></li>
                             <li class="nav-item">
-                                @* Change controller/action names below to match Ashley's account code *@
-                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                <a class="sb-user" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage account">Hi, @User.Identity.Name</a>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post" class="d-inline">
                                     <button type="submit" class="btn btn-sm sb-btn-outline">Log out</button>
                                 </form>
                             </li>
                         }
                         else
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Register">Register</a></li>
-                            <li class="nav-item"><a class="btn btn-sm sb-btn-solid ms-lg-2" asp-controller="Account" asp-action="Login">Log in</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Register">Register</a></li>
+                            <li class="nav-item"><a class="btn btn-sm sb-btn-solid ms-lg-2" asp-area="Identity" asp-page="/Account/Login">Log in</a></li>
                         }
                     </ul>
                 </div>
@@ -52,7 +57,16 @@
     </header>
 
     <main role="main" class="sb-main">
-        @RenderBody()
+        @if (fullBleed)
+        {
+            @RenderBody()
+        }
+        else
+        {
+            <div class="container py-4">
+                @RenderBody()
+            </div>
+        }
     </main>
 
     <footer class="sb-footer">

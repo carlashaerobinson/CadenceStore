@@ -1,13 +1,14 @@
 @{
     ViewData["Title"] = "Home";
+    ViewData["FullBleed"] = true;
 }
 
 <section class="sb-hero">
     <div class="container">
         <div class="sb-hero-card">
-            <h1>Dress the whole look.</h1>
-            <p>Browse outfits put together by our stylists, then shop every piece in them.</p>
-            <a class="sb-cta" asp-controller="Looks" asp-action="Index">See the looks</a>
+            <h1>Clothes for the week.</h1>
+            <p>Browse individual pieces or load one of our featured fits straight into your cart.</p>
+            <a class="sb-cta" asp-controller="Products" asp-action="Index">Shop the catalog</a>
         </div>
     </div>
 </section>
@@ -15,7 +16,6 @@
 <section class="container sb-section">
     <h2>Shop by category</h2>
     <div class="row g-3">
-        @* If Daniel's filter uses a different parameter name, change asp-route-category to match *@
         @foreach (var category in new[] { "Tops", "Bottoms", "Outerwear", "Footwear", "Accessories" })
         {
             <div class="col-6 col-md-4 col-lg">
@@ -26,27 +26,27 @@
 </section>
 
 <section class="container sb-section">
-    <h2>Get the Look</h2>
+    <h2>Featured fits</h2>
     <div class="row g-4">
         <div class="col-md-4">
-            <a class="sb-look" asp-controller="Looks" asp-action="Index">
+            <a class="sb-look" asp-controller="Products" asp-action="Index">
                 <div class="sb-look-img" style="background-image:url('@Url.Content("~/images/looks/look1.jpg")')"></div>
-                <h3>Streetwear essential</h3>
-                <p>Easy layers for a day out.</p>
+                <h3>Off-Duty Cargos</h3>
+                <p>Boxy charcoal tee, olive cargos, and gum-sole court sneakers.</p>
             </a>
         </div>
         <div class="col-md-4">
-            <a class="sb-look" asp-controller="Looks" asp-action="Index">
+            <a class="sb-look" asp-controller="Products" asp-action="Index">
                 <div class="sb-look-img" style="background-image:url('@Url.Content("~/images/looks/look2.jpg")')"></div>
-                <h3>Weekend brunch</h3>
-                <p>Light fabrics and clean shoes.</p>
+                <h3>Warm Weather Linen</h3>
+                <p>Sandstone camp shirt, pleated cream trousers, and an espresso crossbody.</p>
             </a>
         </div>
         <div class="col-md-4">
-            <a class="sb-look" asp-controller="Looks" asp-action="Index">
+            <a class="sb-look" asp-controller="Products" asp-action="Index">
                 <div class="sb-look-img" style="background-image:url('@Url.Content("~/images/looks/look3.jpg")')"></div>
-                <h3>Smart casual</h3>
-                <p>Sharp enough for work, relaxed enough for after.</p>
+                <h3>Layered Tailoring</h3>
+                <p>Camel wool overcoat over a black merino turtleneck and suede loafers.</p>
             </a>
         </div>
     </div>
@@ -54,8 +54,8 @@
 
 <section class="container">
     <div class="sb-band">
-        <h2>Create an account to build your own looks.</h2>
-        <p>Members can add clothing, create outfits and edit them any time.</p>
-        <a class="sb-cta sb-cta-light" asp-controller="Account" asp-action="Register">Register</a>
+        <h2>Create an account to manage the catalog.</h2>
+        <p>Signed-in members can add, edit, and remove clothing items.</p>
+        <a class="sb-cta sb-cta-light" asp-area="Identity" asp-page="/Account/Register">Register</a>
     </div>
 </section>

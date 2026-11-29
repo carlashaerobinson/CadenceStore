@@ -35,7 +35,8 @@ a:hover { color: var(--sb-coral); }
 .sb-nav .nav-link { color: #fff; font-weight: 500; padding: .5rem 1rem; }
 .sb-nav .nav-link:hover { color: var(--sb-sun); }
 .sb-nav .navbar-toggler { border-color: var(--sb-sun); background: var(--sb-sun); }
-.sb-user { color: var(--sb-mint); margin-right: .75rem; }
+.sb-user { color: var(--sb-mint); margin-right: .75rem; text-decoration: none; }
+.sb-user:hover { color: var(--sb-sun); }
 
 .sb-btn-solid { background: var(--sb-sun); color: var(--sb-ink); font-weight: 700; border: 0; }
 .sb-btn-solid:hover { background: #fff; color: var(--sb-ink); }
@@ -122,6 +123,145 @@ a:hover { color: var(--sb-coral); }
     margin-top: 3.5rem;
 }
 .sb-band h2 { margin-bottom: .5rem; }
+
+/* ---------- Featured fits carousel ---------- */
+.fits-carousel {
+    border: 2px solid var(--sb-mint);
+    border-radius: 14px;
+    background: #f6fbf9;
+    padding: 0.75rem 1rem;
+}
+
+.fits-carousel-viewport {
+    position: relative;
+}
+
+.fits-carousel-controls {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.fits-nav-btn {
+    pointer-events: auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--sb-ink);
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--sb-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1;
+    touch-action: manipulation;
+}
+
+.fits-nav-btn:hover:not(:disabled) {
+    background: var(--sb-ink);
+    color: var(--sb-sun);
+}
+
+.fits-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.fits-track {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    touch-action: manipulation;
+    scrollbar-width: none;
+}
+
+.fits-track::-webkit-scrollbar {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fits-track {
+        scroll-behavior: smooth;
+    }
+}
+
+.fits-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    background: var(--sb-paper);
+    border: 1px solid var(--sb-mint);
+    border-radius: 10px;
+    padding: 0.75rem 2.75rem;
+}
+
+.fits-carousel[data-loop="true"] .fits-track > :first-child {
+    order: clamp(0, var(--current) - max(1, var(--children-count, sibling-count()) - 3), 1);
+}
+
+.fits-carousel[data-loop="true"] .fits-track > :last-child {
+    order: calc(-1 * clamp(0, min(2, var(--children-count, sibling-count()) - 2) - var(--current), 1));
+}
+
+.fits-thumb {
+    width: 88px;
+    height: 108px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--sb-mint);
+    flex-shrink: 0;
+}
+
+.fits-thumb-empty {
+    width: 88px;
+    height: 108px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: var(--sb-mint);
+}
+
+.fits-markers {
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+}
+
+.fits-markers button {
+    width: 24px;
+    height: 24px;
+    padding: 7px 6px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fits-markers button::before {
+    content: "";
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--sb-mint);
+    border: 1px solid var(--sb-ink);
+}
+
+.fits-markers button[aria-current="true"]::before {
+    width: 18px;
+    background: var(--sb-ink);
+    border-color: var(--sb-ink);
+}
 
 /* ---------- Make default Bootstrap pages match the theme ---------- */
 .btn-primary {

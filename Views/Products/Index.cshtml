@@ -1,0 +1,163 @@
+@model CadenceStore.Models.ProductsIndexViewModel
+@{
+    ViewData["Title"] = "Shop";
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
+    <h1 class="mb-0">Shop</h1>
+    @if (isSignedIn)
+    {
+        <a asp-action="Create" class="btn btn-dark">Add item</a>
+    }
+</div>
+
+@if (TempData["Success"] is string message)
+{
+    <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center" role="alert">
+        <span>@message</span>
+        <div class="d-flex align-items-center gap-3">
+            <a asp-controller="Cart" asp-action="Index" class="alert-link">View cart</a>
+            <button type="button" class="btn-close position-static" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+}
+
+@if (TempData["CartNotice"] is string notice)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @notice
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (Model.FeaturedFits.Any())
+{
+    var fitCount = Model.FeaturedFits.Count;
+    <section class="fits-carousel mb-4" aria-roledescription="carousel" aria-label="Featured fits">
+        <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
+            <h2 class="h6 mb-0">Featured fits</h2>
+            <small class="text-muted">Temporary spot: this carousel moves into the Home page Featured Fits section.</small>
+        </div>
+
+        <div class="fits-carousel-viewport">
+            <div class="fits-carousel-controls">
+                <button type="button" class="fits-nav-btn" data-direction="previous" aria-label="Previous slide">&larr;</button>
+                <button type="button" class="fits-nav-btn" data-direction="next" aria-label="Next slide">&rarr;</button>
+            </div>
+
+            <div class="fits-track" tabindex="0" role="group" aria-label="Featured fits">
+                @for (var i = 0; i < fitCount; i++)
+                {
+                    var fit = Model.FeaturedFits[i];
+                    var fitItems = fit.LookItems.Where(li => li.ClothingItem != null).Select(li => li.ClothingItem!).ToList();
+                    var fitTotal = fitItems.Sum(x => x.Price);
+
+                    <div class="fits-slide" role="group" aria-roledescription="slide"
+                         aria-label="@($"{i + 1} of {fitCount}")" data-marker-name="@($"Show {fit.Title}")">
+                        <div class="d-flex align-items-center gap-3">
+                            @if (!string.IsNullOrWhiteSpace(fit.CoverImageUrl))
+                            {
+                                <img src="@fit.CoverImageUrl" alt="@fit.Title" class="fits-thumb" />
+                            }
+                            else
+                            {
+                                <div class="fits-thumb-empty bg-light text-muted d-flex align-items-center justify-content-center small">No photo</div>
+                            }
+
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <span class="fw-semibold">@fit.Title</span>
+                                    <span class="badge text-bg-dark">@fit.StyleTag</span>
+                                </div>
+                                <p class="text-muted small mb-2">@fit.Description</p>
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                    <span class="small fw-semibold">@fitItems.Count pieces &middot; @fitTotal.ToString("C")</span>
+                                    <a asp-controller="Cart" asp-action="AddFit" asp-route-id="@fit.LookId" class="btn btn-sm btn-dark">Add fit to cart</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <p class="visually-hidden" role="status" aria-live="polite"></p>
+        <nav class="fits-markers" aria-label="Choose a fit"></nav>
+    </section>
+}
+
+<form method="get" asp-action="Index" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <input type="text" name="search" value="@ViewData["Search"]" class="form-control" placeholder="Search by name or color" />
+    </div>
+    <div class="col-md-3">
+        <select name="category" class="form-select" asp-items="ViewBag.Categories">
+            <option value="">All categories</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="size" class="form-select" asp-items="ViewBag.Sizes">
+            <option value="">All sizes</option>
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-dark">Filter</button>
+        <a asp-action="Index" class="btn btn-link">Clear</a>
+    </div>
+</form>
+
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">No items match that filter.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        @foreach (var item in Model.Items)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                    {
+                        <img src="@item.ImageUrl" class="card-img-top" alt="@item.Name" />
+                    }
+                    else
+                    {
+                        <div class="card-img-top text-muted d-flex align-items-center justify-content-center">No image</div>
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@item.Name</h5>
+                        <p class="card-text text-muted mb-1">@item.Category &middot; Size @item.Size &middot; @item.Color</p>
+                        <p class="card-text fw-bold">@item.Price.ToString("C")</p>
+                        @if (item.StockQuantity == 0)
+                        {
+                            <span class="badge text-bg-secondary">Out of stock</span>
+                        }
+                    </div>
+                    <div class="card-footer bg-white d-flex flex-wrap gap-2">
+                        @if (item.StockQuantity > 0)
+                        {
+                            <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@item.ProductId" />
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="btn btn-sm btn-dark">Add to cart</button>
+                            </form>
+                        }
+                        <a asp-action="Details" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-dark">Details</a>
+                        @if (isSignedIn)
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-danger">Delete</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script type="module" src="~/js/featured-fits-carousel.js" asp-append-version="true"></script>
+}

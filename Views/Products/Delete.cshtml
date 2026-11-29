@@ -1,0 +1,31 @@
+@model CadenceStore.Models.ClothingItem
+@{
+    ViewData["Title"] = "Delete " + Model.Name;
+}
+
+<h1>Delete item</h1>
+<p class="text-danger fw-semibold">Delete this item?</p>
+<hr />
+
+<div class="row g-4">
+    <div class="col-md-4">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" class="img-fluid rounded" alt="@Model.Name" />
+        }
+    </div>
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-3">Name</dt><dd class="col-sm-9">@Model.Name</dd>
+            <dt class="col-sm-3">Category</dt><dd class="col-sm-9">@Model.Category</dd>
+            <dt class="col-sm-3">Size</dt><dd class="col-sm-9">@Model.Size</dd>
+            <dt class="col-sm-3">Color</dt><dd class="col-sm-9">@Model.Color</dd>
+            <dt class="col-sm-3">Price</dt><dd class="col-sm-9">@Model.Price.ToString("C")</dd>
+        </dl>
+
+        <form asp-action="Delete" asp-route-id="@Model.ProductId" method="post">
+            <button type="submit" class="btn btn-danger">Delete</button>
+            <a asp-action="Index" class="btn btn-link">Cancel</a>
+        </form>
+    </div>
+</div>
