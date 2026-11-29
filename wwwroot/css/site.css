@@ -749,6 +749,18 @@ a:hover {
     color: var(--cad-ground);
 }
 
+#download-data,
+#download-data + p,
+#download-data + #delete {
+    display: inline-block;
+    vertical-align: top;
+    margin-bottom: 0.5rem;
+}
+
+#download-data {
+    margin-right: 0.5rem;
+}
+
 @media (max-width: 767px) {
     .fits-slide {
         padding: 1rem 2.75rem;
