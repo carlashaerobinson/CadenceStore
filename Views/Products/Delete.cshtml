@@ -1,0 +1,40 @@
+@model CadenceStore.Models.ClothingItem
+@{
+    ViewData["Title"] = "Delete " + Model.Name;
+    var linkedLookTitles = Model.LookItems.Where(li => li.Look != null).Select(li => li.Look!.Title).ToList();
+}
+
+<h1>Delete Clothing Item</h1>
+<h4 class="text-danger">Are you sure you want to delete this item?</h4>
+<hr />
+
+<div class="row g-4">
+    <div class="col-md-4">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" class="img-fluid rounded" alt="@Model.Name" />
+        }
+    </div>
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-3">Name</dt><dd class="col-sm-9">@Model.Name</dd>
+            <dt class="col-sm-3">Category</dt><dd class="col-sm-9">@Model.Category</dd>
+            <dt class="col-sm-3">Size</dt><dd class="col-sm-9">@Model.Size</dd>
+            <dt class="col-sm-3">Color</dt><dd class="col-sm-9">@Model.Color</dd>
+            <dt class="col-sm-3">Price</dt><dd class="col-sm-9">@Model.Price.ToString("C")</dd>
+        </dl>
+
+        @if (linkedLookTitles.Any())
+        {
+            <div class="alert alert-warning">
+                This item is part of: @string.Join(", ", linkedLookTitles).
+                Deleting it will also remove it from those looks.
+            </div>
+        }
+
+        <form asp-action="Delete" asp-route-id="@Model.ProductId" method="post">
+            <button type="submit" class="btn btn-danger">Delete</button>
+            <a asp-action="Index" class="btn btn-link">Cancel</a>
+        </form>
+    </div>
+</div>

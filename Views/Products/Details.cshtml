@@ -1,0 +1,51 @@
+@model CadenceStore.Models.ClothingItem
+@{
+    ViewData["Title"] = Model.Name;
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+    var linkedLooks = Model.LookItems.Where(li => li.Look != null).Select(li => li.Look!).ToList();
+}
+
+<div class="row g-4">
+    <div class="col-md-5">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" class="img-fluid rounded" alt="@Model.Name" />
+        }
+        else
+        {
+            <div class="bg-light text-muted d-flex align-items-center justify-content-center rounded" style="height:360px;">No image</div>
+        }
+    </div>
+    <div class="col-md-7">
+        <h1>@Model.Name</h1>
+        <p class="fs-4 fw-bold">@Model.Price.ToString("C")</p>
+        <p>@Model.Description</p>
+
+        <dl class="row">
+            <dt class="col-sm-3">Category</dt><dd class="col-sm-9">@Model.Category</dd>
+            <dt class="col-sm-3">Size</dt><dd class="col-sm-9">@Model.Size</dd>
+            <dt class="col-sm-3">Color</dt><dd class="col-sm-9">@Model.Color</dd>
+            <dt class="col-sm-3">In stock</dt><dd class="col-sm-9">@Model.StockQuantity</dd>
+        </dl>
+
+        @if (linkedLooks.Any())
+        {
+            <h5 class="mt-4">Featured in these looks</h5>
+            <ul>
+                @foreach (var look in linkedLooks)
+                {
+                    <li><a asp-controller="Looks" asp-action="Details" asp-route-id="@look.LookId">@look.Title</a></li>
+                }
+            </ul>
+        }
+
+        <div class="d-flex gap-2 mt-4">
+            <a asp-action="Index" class="btn btn-outline-dark">Back to shop</a>
+            @if (isSignedIn)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.ProductId" class="btn btn-outline-secondary">Edit</a>
+                <a asp-action="Delete" asp-route-id="@Model.ProductId" class="btn btn-outline-danger">Delete</a>
+            }
+        </div>
+    </div>
+</div>
