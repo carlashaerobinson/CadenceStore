@@ -2,7 +2,17 @@
 @{
     ViewData["Title"] = Model.Name;
     var isSignedIn = User.Identity?.IsAuthenticated == true;
-    var linkedLooks = Model.LookItems.Where(li => li.Look != null).Select(li => li.Look!).ToList();
+}
+
+@if (TempData["Success"] is string message)
+{
+    <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center" role="alert">
+        <span>@message</span>
+        <div class="d-flex align-items-center gap-3">
+            <a asp-controller="Cart" asp-action="Index" class="alert-link">View cart</a>
+            <button type="button" class="btn-close position-static" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
 }
 
 <div class="row g-4">
@@ -28,19 +38,21 @@
             <dt class="col-sm-3">In stock</dt><dd class="col-sm-9">@Model.StockQuantity</dd>
         </dl>
 
-        @if (linkedLooks.Any())
-        {
-            <h5 class="mt-4">Featured in these looks</h5>
-            <ul>
-                @foreach (var look in linkedLooks)
-                {
-                    <li><a asp-controller="Looks" asp-action="Details" asp-route-id="@look.LookId">@look.Title</a></li>
-                }
-            </ul>
-        }
-
-        <div class="d-flex gap-2 mt-4">
-            <a asp-action="Index" class="btn btn-outline-dark">Back to shop</a>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            @if (Model.StockQuantity > 0)
+            {
+                <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@Model.ProductId" />
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                    <button type="submit" class="btn btn-dark">Add to cart</button>
+                </form>
+            }
+            else
+            {
+                <button type="button" class="btn btn-secondary" disabled>Out of stock</button>
+            }
+            <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-dark">View cart</a>
+            <a asp-action="Index" class="btn btn-link">Back to all items</a>
             @if (isSignedIn)
             {
                 <a asp-action="Edit" asp-route-id="@Model.ProductId" class="btn btn-outline-secondary">Edit</a>

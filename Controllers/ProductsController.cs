@@ -8,10 +8,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CadenceStore.Controllers;
 
-// Clothing catalog CRUD. Browsing (Index/Details) is public; Create/Edit/Delete require login.
 public class ProductsController(ApplicationDbContext context, IWebHostEnvironment env) : Controller
 {
-    // READ (list) with category / size / text filtering
     public async Task<IActionResult> Index(string? category, string? size, string? search)
     {
         var query = context.ClothingItems.AsNoTracking().AsQueryable();
@@ -31,24 +29,35 @@ public class ProductsController(ApplicationDbContext context, IWebHostEnvironmen
         ViewData["Search"] = search;
 
         var items = await query.OrderBy(p => p.Category).ThenBy(p => p.Name).ToListAsync();
-        return View(items);
+        var featuredFits = await context.Looks
+            .AsNoTracking()
+            .Include(l => l.LookItems)
+            .ThenInclude(li => li.ClothingItem)
+            .OrderBy(l => l.LookId)
+            .ToListAsync();
+
+        var vm = new ProductsIndexViewModel
+        {
+            Items = items,
+            FeaturedFits = featuredFits,
+            CartCount = CartSessionHelper.GetTotalCount(HttpContext.Session)
+        };
+
+        return View(vm);
     }
 
-    // READ (single item), also shows which Looks feature this piece
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null) return NotFound();
 
         var item = await context.ClothingItems
             .AsNoTracking()
-            .Include(p => p.LookItems).ThenInclude(li => li.Look)
             .FirstOrDefaultAsync(p => p.ProductId == id);
 
         if (item == null) return NotFound();
         return View(item);
     }
 
-    // CREATE (form)
     [Authorize]
     public IActionResult Create()
     {
@@ -56,7 +65,6 @@ public class ProductsController(ApplicationDbContext context, IWebHostEnvironmen
         return View(new ClothingItem());
     }
 
-    // CREATE (save)
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -78,11 +86,10 @@ public class ProductsController(ApplicationDbContext context, IWebHostEnvironmen
         context.Add(item);
         await context.SaveChangesAsync();
 
-        TempData["Success"] = $"'{item.Name}' was added to the catalog.";
+        TempData["Success"] = $"Added {item.Name}.";
         return RedirectToAction(nameof(Index));
     }
 
-    // UPDATE (form)
     [Authorize]
     public async Task<IActionResult> Edit(int? id)
     {
@@ -95,7 +102,6 @@ public class ProductsController(ApplicationDbContext context, IWebHostEnvironmen
         return View(item);
     }
 
-    // UPDATE (save)
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -128,11 +134,10 @@ public class ProductsController(ApplicationDbContext context, IWebHostEnvironmen
             throw;
         }
 
-        TempData["Success"] = $"'{item.Name}' was updated.";
+        TempData["Success"] = $"Updated {item.Name}.";
         return RedirectToAction(nameof(Index));
     }
 
-    // DELETE (confirmation page)
     [Authorize]
     public async Task<IActionResult> Delete(int? id)
     {
@@ -140,14 +145,12 @@ public class ProductsController(ApplicationDbContext context, IWebHostEnvironmen
 
         var item = await context.ClothingItems
             .AsNoTracking()
-            .Include(p => p.LookItems).ThenInclude(li => li.Look)
             .FirstOrDefaultAsync(p => p.ProductId == id);
 
         if (item == null) return NotFound();
         return View(item);
     }
 
-    // DELETE (execute). Join rows in LookItems are removed by cascade delete.
     [Authorize]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
@@ -159,7 +162,7 @@ public class ProductsController(ApplicationDbContext context, IWebHostEnvironmen
         context.ClothingItems.Remove(item);
         await context.SaveChangesAsync();
 
-        TempData["Success"] = $"'{item.Name}' was deleted.";
+        TempData["Success"] = $"Removed {item.Name}.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -169,7 +172,7 @@ public class ProductsController(ApplicationDbContext context, IWebHostEnvironmen
     private void ValidateItemInputs(ClothingItem item, IFormFile? imageFile)
     {
         if (!string.IsNullOrEmpty(item.Category) && !ClothingCategories.All.Contains(item.Category))
-            ModelState.AddModelError(nameof(item.Category), "Please choose a category from the list.");
+            ModelState.AddModelError(nameof(item.Category), "Pick a category from the list.");
 
         // An uploaded file replaces ImageUrl, so clear any empty-path [Required] error when one is attached.
         if (imageFile != null && imageFile.Length > 0)

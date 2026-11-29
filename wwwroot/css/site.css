@@ -29,3 +29,145 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* Featured fits carousel */
+.fits-carousel {
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+  background: #f8f9fa;
+  padding: 0.75rem 1rem;
+}
+
+.fits-carousel-viewport {
+  position: relative;
+}
+
+.fits-carousel-controls {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.fits-nav-btn {
+  pointer-events: auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #495057;
+  background: rgba(255, 255, 255, 0.94);
+  color: #212529;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  line-height: 1;
+  touch-action: manipulation;
+}
+
+.fits-nav-btn:hover:not(:disabled) {
+  background: #212529;
+  color: #fff;
+}
+
+.fits-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.fits-nav-btn:focus-visible,
+.fits-markers button:focus-visible {
+  outline: 2px solid #258cfb;
+  outline-offset: 2px;
+}
+
+.fits-track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  touch-action: manipulation;
+  scrollbar-width: none;
+}
+
+.fits-track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fits-track {
+    scroll-behavior: smooth;
+  }
+}
+
+.fits-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  background: #fff;
+  border: 1px solid #e9ecef;
+  border-radius: 0.375rem;
+  padding: 0.75rem 2.75rem;
+}
+
+.fits-carousel[data-loop="true"] .fits-track > :first-child {
+  order: clamp(0, var(--current) - max(1, var(--children-count, sibling-count()) - 3), 1);
+}
+
+.fits-carousel[data-loop="true"] .fits-track > :last-child {
+  order: calc(-1 * clamp(0, min(2, var(--children-count, sibling-count()) - 2) - var(--current), 1));
+}
+
+.fits-thumb {
+  width: 88px;
+  height: 108px;
+  object-fit: cover;
+  border-radius: 0.25rem;
+  flex-shrink: 0;
+}
+
+.fits-thumb-empty {
+  width: 88px;
+  height: 108px;
+  flex-shrink: 0;
+  border-radius: 0.25rem;
+}
+
+.fits-markers {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.fits-markers button {
+  width: 24px;
+  height: 24px;
+  padding: 7px 6px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fits-markers button::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #adb5bd;
+  border: 1px solid #6c757d;
+}
+
+.fits-markers button[aria-current="true"]::before {
+  width: 18px;
+  background: #212529;
+  border-color: #212529;
+}
