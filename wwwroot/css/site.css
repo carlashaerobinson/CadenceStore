@@ -23,6 +23,9 @@ html {
 }
 
 body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
     font-family: var(--cad-font-sans);
     color: var(--cad-ink);
     background-color: var(--cad-ground);
@@ -188,7 +191,7 @@ a:hover {
 }
 
 .cad-main {
-    min-height: 74vh;
+    flex: 1 0 auto;
 }
 
 /* ---------- Footer ---------- */
@@ -747,6 +750,18 @@ a:hover {
 .nav-pills .nav-link.active {
     background-color: var(--cad-ink);
     color: var(--cad-ground);
+}
+
+#download-data,
+#download-data + p,
+#download-data + #delete {
+    display: inline-block;
+    vertical-align: top;
+    margin-bottom: 0.5rem;
+}
+
+#download-data {
+    margin-right: 0.5rem;
 }
 
 @media (max-width: 767px) {

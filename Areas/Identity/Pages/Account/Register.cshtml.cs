@@ -1,12 +1,10 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text;
-using System.Text.Encodings.Web;
+using CadenceStore.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.WebUtilities;
 
 namespace CadenceStore.Areas.Identity.Pages.Account;
 
@@ -73,19 +71,14 @@ public class RegisterModel(
             {
                 logger.LogInformation("User created a new account with password.");
 
-                var userId = await userManager.GetUserIdAsync(user);
-                var code = await userManager.GenerateEmailConfirmationTokenAsync(user);
-                code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-                var callbackUrl = Url.Page(
-                    "/Account/ConfirmEmail",
-                    pageHandler: null,
-                    values: new { area = "Identity", userId, code, returnUrl },
-                    protocol: Request.Scheme);
-
-                await emailSender.SendEmailAsync(
+                await AccountEmailHelper.SendConfirmationEmailAsync(
+                    userManager,
+                    emailSender,
+                    Url,
+                    Request.Scheme,
+                    user,
                     email,
-                    "Confirm your email",
-                    $"Confirm your Sonnet account by <a href='{HtmlEncoder.Default.Encode(callbackUrl!)}'>clicking here</a>.");
+                    returnUrl);
 
                 if (userManager.Options.SignIn.RequireConfirmedAccount)
                 {
