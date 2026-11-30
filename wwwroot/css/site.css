@@ -1,31 +1,793 @@
-html {
-  font-size: 14px;
+:root {
+    --cad-ground: #f7f6f2;
+    --cad-surface: #ffffff;
+    --cad-sage: #e6ece8;
+    --cad-sage-deep: #d5dfd9;
+    --cad-ink: #162623;
+    --cad-ink-soft: #223834;
+    --cad-muted: #52605c;
+    --cad-ochre: #c89232;
+    --cad-ochre-tint: #f1e3c4;
+    --cad-terracotta: #a23b2a;
+    --cad-terracotta-dark: #852e20;
+    --cad-line: #d8ddd8;
+    --cad-line-strong: #b9c2bc;
+    --cad-shadow: 0 12px 32px -12px rgba(22, 38, 35, 0.14);
+    --cad-font-display: "Bodoni Moda", Georgia, "Times New Roman", serif;
+    --cad-font-sans: "Manrope", "Segoe UI", system-ui, sans-serif;
+    --cad-radius: 4px;
 }
 
-@media (min-width: 768px) {
-  html {
+html {
     font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    font-family: var(--cad-font-sans);
+    color: var(--cad-ink);
+    background-color: var(--cad-ground);
+    margin: 0;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+::selection {
+    background-color: var(--cad-ochre-tint);
+    color: var(--cad-ink);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+h1, h2, .cad-display {
+    font-family: var(--cad-font-display);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--cad-ink);
+}
+
+h3, h4, h5, h6 {
+    font-family: var(--cad-font-sans);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--cad-ink);
+}
+
+.cad-num {
+    font-variant-numeric: tabular-nums;
+}
+
+a {
+    color: var(--cad-ink);
+    text-underline-offset: 0.2em;
+    transition: color 0.18s ease;
+}
+
+a:hover {
+    color: var(--cad-terracotta);
+}
+
+/* ---------- Header & navigation ---------- */
+.cad-header {
+    background-color: var(--cad-ink);
+}
+
+.cad-nav {
+    padding: 0.85rem 0;
+}
+
+.cad-brand {
+    font-family: var(--cad-font-display);
+    font-weight: 700;
+    font-size: 1.55rem;
+    letter-spacing: 0.08em;
+    color: var(--cad-ground);
+    text-decoration: none;
+}
+
+.cad-brand:hover {
+    color: var(--cad-ochre-tint);
+}
+
+.cad-nav .nav-link {
+    color: rgba(247, 246, 242, 0.88);
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.45rem 0.85rem;
+    text-decoration: none;
+}
+
+.cad-nav .nav-link:hover {
+    color: var(--cad-ochre-tint);
+}
+
+.cad-nav .navbar-toggler {
+    border: 1px solid rgba(247, 246, 242, 0.35);
+    color: var(--cad-ground);
+    padding: 0.35rem 0.55rem;
+}
+
+.cad-nav .navbar-toggler-icon {
+    filter: invert(1);
+}
+
+.cad-user-link {
+    color: var(--cad-sage);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.cad-user-link:hover {
+    color: var(--cad-ochre-tint);
+}
+
+.cad-cart-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.85rem;
+    border: 1px solid rgba(247, 246, 242, 0.3);
+    border-radius: var(--cad-radius);
+    color: var(--cad-ground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.cad-cart-link:hover {
+    background-color: rgba(247, 246, 242, 0.1);
+    border-color: rgba(247, 246, 242, 0.65);
+    color: var(--cad-ochre-tint);
+}
+
+.cad-cart-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.3rem;
+    height: 1.3rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background: var(--cad-ochre-tint);
+    color: var(--cad-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.cad-nav-btn-solid {
+    background: var(--cad-ochre-tint);
+    color: var(--cad-ink);
+    font-weight: 700;
+    border: 1px solid var(--cad-ochre-tint);
+    border-radius: var(--cad-radius);
+    padding: 0.42rem 0.9rem;
+    font-size: 0.875rem;
+    text-decoration: none;
+}
+
+.cad-nav-btn-solid:hover {
+    background: var(--cad-surface);
+    border-color: var(--cad-surface);
+    color: var(--cad-ink);
+}
+
+.cad-nav-btn-outline {
+    background: transparent;
+    color: var(--cad-ground);
+    font-weight: 600;
+    border: 1px solid rgba(247, 246, 242, 0.38);
+    border-radius: var(--cad-radius);
+    padding: 0.38rem 0.8rem;
+    font-size: 0.875rem;
+}
+
+.cad-nav-btn-outline:hover {
+    background: rgba(247, 246, 242, 0.12);
+    border-color: var(--cad-ground);
+    color: var(--cad-ground);
+}
+
+.cad-main {
+    flex: 1 0 auto;
+}
+
+/* ---------- Footer ---------- */
+.cad-footer {
+    background-color: var(--cad-ink);
+    color: var(--cad-sage);
+    padding: 2rem 0;
+    margin-top: 4.5rem;
+    font-size: 0.875rem;
+}
+
+.cad-footer-brand {
+    font-family: var(--cad-font-display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--cad-ground);
+}
+
+.cad-footer a {
+    color: var(--cad-sage);
+    text-decoration: none;
+}
+
+.cad-footer a:hover {
+    color: var(--cad-ochre-tint);
+}
+
+/* ---------- Home: Hero ---------- */
+.cad-hero {
+    position: relative;
+    min-height: clamp(460px, 66vh, 620px);
+    display: flex;
+    align-items: flex-end;
+    background-color: var(--cad-sage);
+    background-image: linear-gradient(to top, rgba(22, 38, 35, 0.42) 0%, rgba(22, 38, 35, 0) 52%), url("../images/hero.jpg");
+    background-size: cover;
+    background-position: center 30%;
+}
+
+.cad-hero-card {
+    background: rgba(247, 246, 242, 0.96);
+    border: 1px solid var(--cad-line);
+    border-radius: var(--cad-radius);
+    box-shadow: var(--cad-shadow);
+    padding: 2rem 2.25rem;
+    margin-bottom: 2.5rem;
+    max-width: 500px;
+}
+
+.cad-hero-card h1 {
+    font-size: clamp(2.35rem, 4.6vw, 3.65rem);
+    line-height: 1.03;
+    margin: 0 0 0.85rem;
+}
+
+.cad-hero-card p {
+    color: var(--cad-muted);
+    font-size: 1rem;
+    margin: 0 0 1.35rem;
+    max-width: 38ch;
+}
+
+.cad-section {
+    padding-top: 4rem;
+}
+
+.cad-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--cad-line);
+}
+
+.cad-section-head h2 {
+    font-size: clamp(1.5rem, 2.8vw, 2rem);
+    margin: 0;
+}
+
+.cad-text-link {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--cad-ink);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.cad-text-link:hover {
+    color: var(--cad-terracotta);
+}
+
+/* ---------- Home: Category tiles ---------- */
+.cad-cat-tile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.15rem 1.25rem;
+    background: var(--cad-sage);
+    border: 1px solid var(--cad-line);
+    border-radius: var(--cad-radius);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--cad-ink);
+    text-decoration: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.cad-cat-tile:hover {
+    background: var(--cad-ink);
+    border-color: var(--cad-ink);
+    color: var(--cad-ground);
+}
+
+/* ---------- Home: Featured Fits carousel ---------- */
+.fits-carousel {
+    border: 1px solid var(--cad-line);
+    border-radius: var(--cad-radius);
+    background: var(--cad-surface);
+    padding: 1.25rem;
+}
+
+.fits-carousel-viewport {
+    position: relative;
+}
+
+.fits-carousel-controls {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.fits-nav-btn {
+    pointer-events: auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--cad-ink);
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--cad-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    line-height: 1;
+    touch-action: manipulation;
+    box-shadow: 0 4px 12px rgba(22, 38, 35, 0.12);
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.fits-nav-btn:hover:not(:disabled) {
+    background: var(--cad-ink);
+    color: var(--cad-ochre-tint);
+}
+
+.fits-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.fits-track {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    touch-action: manipulation;
+    scrollbar-width: none;
+}
+
+.fits-track::-webkit-scrollbar {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fits-track {
+        scroll-behavior: smooth;
+    }
+}
+
+.fits-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    background: var(--cad-ground);
+    border: 1px solid var(--cad-line);
+    border-radius: var(--cad-radius);
+    padding: 1.25rem 3.25rem;
+}
+
+.fits-carousel[data-loop="true"] .fits-track > :first-child {
+    order: clamp(0, var(--current) - max(1, var(--children-count, sibling-count()) - 3), 1);
+}
+
+.fits-carousel[data-loop="true"] .fits-track > :last-child {
+    order: calc(-1 * clamp(0, min(2, var(--children-count, sibling-count()) - 2) - var(--current), 1));
+}
+
+.fits-look-grid {
+    display: grid;
+    grid-template-columns: minmax(190px, 260px) 1fr;
+    gap: 1.75rem;
+    align-items: center;
+}
+
+.fits-photo {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: var(--cad-radius);
+    background: var(--cad-sage);
+    border: 1px solid var(--cad-line);
+}
+
+.fits-tag {
+    display: inline-block;
+    padding: 0.22rem 0.6rem;
+    background: var(--cad-ochre-tint);
+    color: var(--cad-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.fits-piece-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.85rem 0 1.25rem;
+    border-top: 1px solid var(--cad-line);
+}
+
+.fits-piece-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.48rem 0;
+    border-bottom: 1px solid var(--cad-line);
+    font-size: 0.875rem;
+}
+
+.fits-piece-list a {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.fits-markers {
+    display: flex;
+    justify-content: center;
+    gap: 0.35rem;
+    margin-top: 0.9rem;
+}
+
+.fits-markers button {
+    width: 24px;
+    height: 24px;
+    padding: 7px 5px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fits-markers button::before {
+    content: "";
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--cad-sage-deep);
+    border: 1px solid var(--cad-ink);
+    transition: width 0.18s ease, background-color 0.18s ease;
+}
+
+.fits-markers button.is-active::before {
+    width: 20px;
+    background: var(--cad-ink);
+    border-color: var(--cad-ink);
+}
+
+/* ---------- Home: Member CTA band ---------- */
+.cad-band {
+    background: var(--cad-ink);
+    color: var(--cad-ground);
+    border-radius: var(--cad-radius);
+    padding: 2.25rem 2.5rem;
+    margin-top: 4rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.cad-band h2 {
+    color: var(--cad-ground);
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    margin: 0 0 0.35rem;
+}
+
+.cad-band p {
+    color: var(--cad-sage);
+    margin: 0;
+}
+
+/* ---------- Product cards & catalog ---------- */
+.cad-product-card {
+    background: var(--cad-surface);
+    border: 1px solid var(--cad-line);
+    border-radius: var(--cad-radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cad-product-card:hover {
+    border-color: var(--cad-ink);
+    box-shadow: var(--cad-shadow);
+}
+
+.cad-product-media {
+    display: block;
+    overflow: hidden;
+    background: var(--cad-sage);
+    border-bottom: 1px solid var(--cad-line);
+}
+
+.cad-product-media img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.cad-product-card:hover .cad-product-media img {
+    transform: scale(1.025);
+}
+
+.cad-product-body {
+    padding: 1rem 1.05rem 0.75rem;
+    flex: 1 1 auto;
+}
+
+.cad-product-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0 0 0.25rem;
+}
+
+.cad-product-title a {
+    text-decoration: none;
+}
+
+.cad-product-meta {
+    font-size: 0.875rem;
+    color: var(--cad-muted);
+    margin: 0 0 0.5rem;
+}
+
+.cad-product-price {
+    font-size: 1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+}
+
+.cad-product-footer {
+    padding: 0.75rem 1.05rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    border-top: 1px solid var(--cad-line);
+    background: var(--cad-surface);
+}
+
+.cad-staff-links {
+    width: 100%;
+    display: flex;
+    gap: 0.85rem;
+    padding-top: 0.35rem;
+    font-size: 0.875rem;
+}
+
+/* ---------- Detail, Cart & Form panels ---------- */
+.cad-panel {
+    background: var(--cad-surface);
+    border: 1px solid var(--cad-line);
+    border-radius: var(--cad-radius);
+    padding: 1.5rem;
+}
+
+.cad-detail-img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: var(--cad-radius);
+    border: 1px solid var(--cad-line);
+    background: var(--cad-sage);
+}
+
+.cad-filter-bar {
+    background: var(--cad-surface);
+    border: 1px solid var(--cad-line);
+    border-radius: var(--cad-radius);
+    padding: 1rem;
+}
+
+/* ---------- Buttons, tables, forms & Bootstrap unification ---------- */
+.btn {
+    border-radius: var(--cad-radius);
+    font-weight: 600;
+}
+
+.btn-dark,
+.btn-primary {
+    --bs-btn-bg: var(--cad-ink);
+    --bs-btn-border-color: var(--cad-ink);
+    --bs-btn-color: var(--cad-ground);
+    --bs-btn-hover-bg: var(--cad-ink-soft);
+    --bs-btn-hover-border-color: var(--cad-ink-soft);
+    --bs-btn-hover-color: var(--cad-ground);
+    --bs-btn-active-bg: var(--cad-ink);
+    --bs-btn-active-border-color: var(--cad-ink);
+}
+
+.btn-outline-dark {
+    --bs-btn-color: var(--cad-ink);
+    --bs-btn-border-color: var(--cad-line-strong);
+    --bs-btn-hover-bg: var(--cad-ink);
+    --bs-btn-hover-border-color: var(--cad-ink);
+    --bs-btn-hover-color: var(--cad-ground);
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--cad-terracotta);
+    --bs-btn-border-color: var(--cad-terracotta);
+    --bs-btn-hover-bg: var(--cad-terracotta-dark);
+    --bs-btn-hover-border-color: var(--cad-terracotta-dark);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--cad-terracotta);
+    --bs-btn-border-color: var(--cad-terracotta);
+    --bs-btn-hover-bg: var(--cad-terracotta);
+    --bs-btn-hover-border-color: var(--cad-terracotta);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--cad-ink);
+    --bs-btn-border-color: var(--cad-line-strong);
+    --bs-btn-hover-bg: var(--cad-sage);
+    --bs-btn-hover-border-color: var(--cad-line-strong);
+    --bs-btn-hover-color: var(--cad-ink);
+}
+
+.cad-btn-light {
+    display: inline-block;
+    background: var(--cad-ochre-tint);
+    color: var(--cad-ink);
+    border: 1px solid var(--cad-ochre-tint);
+    border-radius: var(--cad-radius);
+    padding: 0.65rem 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.cad-btn-light:hover {
+    background: var(--cad-surface);
+    color: var(--cad-ink);
+}
+
+.form-control,
+.form-select {
+    border-radius: var(--cad-radius);
+    border-color: var(--cad-line-strong);
+    background-color: var(--cad-surface);
+    color: var(--cad-ink);
+    font-size: max(1rem, 1em);
+    min-height: 44px;
+}
+
+.form-control-sm,
+.form-select-sm {
+    min-height: 36px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--cad-ink);
+    box-shadow: 0 0 0 0.2rem rgba(200, 146, 50, 0.28);
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.875rem;
+    margin-bottom: 0.35rem;
+}
+
+.text-danger,
+.field-validation-error {
+    color: var(--cad-terracotta) !important;
+}
+
+.alert {
+    border-radius: var(--cad-radius);
+    border: 1px solid var(--cad-line);
+}
+
+.alert-success {
+    background-color: var(--cad-sage);
+    border-color: var(--cad-sage-deep);
+    color: var(--cad-ink);
+}
+
+.alert-warning {
+    background-color: var(--cad-ochre-tint);
+    border-color: var(--cad-ochre);
+    color: var(--cad-ink);
+}
+
+.table {
+    --bs-table-bg: transparent;
+}
+
+.table thead th {
+    background: var(--cad-sage);
+    border-bottom: 1px solid var(--cad-line-strong);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cad-ink);
+}
+
+/* Identity Razor Pages integration */
+.nav-pills .nav-link {
+    color: var(--cad-ink);
+    border-radius: var(--cad-radius);
+}
+
+.nav-pills .nav-link.active {
+    background-color: var(--cad-ink);
+    color: var(--cad-ground);
+}
+
+#download-data,
+#download-data + p,
+#download-data + #delete {
+    display: inline-block;
+    vertical-align: top;
+    margin-bottom: 0.5rem;
+}
+
+#download-data {
+    margin-right: 0.5rem;
+}
+
+@media (max-width: 767px) {
+    .fits-slide {
+        padding: 1rem 2.75rem;
+    }
+
+    .fits-look-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .fits-photo {
+        max-height: 280px;
+    }
+
+    .cad-hero {
+        min-height: 400px;
+    }
+
+    .cad-hero-card {
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .cad-band {
+        padding: 1.75rem;
+    }
 }

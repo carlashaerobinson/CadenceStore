@@ -1,0 +1,34 @@
+@page
+@model ResendEmailConfirmationModel
+@{
+    ViewData["Title"] = "Resend email confirmation";
+}
+
+<div class="cad-panel mx-auto" style="max-width:440px;">
+    <h1 class="mb-4">Resend confirmation</h1>
+
+    @if (!string.IsNullOrEmpty(Model.StatusMessage))
+    {
+        <div class="alert alert-success mb-3">@Model.StatusMessage</div>
+    }
+
+    <form id="resendForm" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-4">
+            <label asp-for="Input.Email" class="form-label"></label>
+            <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+            <span asp-validation-for="Input.Email" class="text-danger small"></span>
+        </div>
+
+        <button id="resendSubmit" type="submit" class="btn btn-dark w-100 mb-3">Resend</button>
+
+        <div class="small">
+            <a asp-page="./Login">Back to log in</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
